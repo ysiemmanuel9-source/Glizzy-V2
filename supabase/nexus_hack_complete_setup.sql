@@ -111,16 +111,16 @@ as $$
     select upper(regexp_replace(trim(coalesce(p_license_key, '')), '\s+', '', 'g'));
 $$;
 
-create or replace function public.generate_secure_license_key(p_prefix text default 'NEXUS')
+create or replace function public.generate_secure_license_key(p_prefix text default 'GLIZZY')
 returns text
 language plpgsql
 as $$
 declare
-    v_prefix text := upper(regexp_replace(trim(coalesce(p_prefix, 'NEXUS')), '[^A-Z0-9]+', '', 'g'));
+    v_prefix text := upper(regexp_replace(trim(coalesce(p_prefix, 'GLIZZY')), '[^A-Z0-9]+', '', 'g'));
     v_raw text := encode(extensions.gen_random_bytes(12), 'hex');
 begin
     if v_prefix = '' then
-        v_prefix := 'NEXUS';
+        v_prefix := 'GLIZZY';
     end if;
 
     return v_prefix || '-' ||
@@ -459,7 +459,7 @@ begin
             raise exception 'Custom keys can only be created one at a time';
         end if;
 
-        if v_custom ~ '^NEXUS-[0-9]+$' then
+        if v_custom ~ '^GLIZZY-[0-9]+$' then
             raise exception 'Old numeric key format is disabled';
         end if;
 
@@ -485,7 +485,7 @@ begin
     else
         for i in 1..v_quantity loop
             loop
-                v_key := public.generate_secure_license_key('NEXUS');
+                v_key := public.generate_secure_license_key('GLIZZY');
                 begin
                     insert into public.licenses (license_key, label, capabilities, expires_at, created_by, status, is_active)
                     values (v_key, nullif(trim(coalesce(p_label, '')), ''), v_capabilities, v_expires_at, auth.uid(), 'available', true);
@@ -866,8 +866,8 @@ insert into storage.buckets (
     allowed_mime_types
 )
 values (
-    'nexus-hack-content',
-    'nexus-hack-content',
+    'glizzy-net-content',
+    'glizzy-net-content',
     false,
     104857600,
     null
@@ -886,8 +886,8 @@ insert into storage.buckets (
     allowed_mime_types
 )
 values (
-    'nexus-hack-ui',
-    'nexus-hack-ui',
+    'glizzy-net-ui',
+    'glizzy-net-ui',
     true,
     10485760,
     array['image/png', 'image/jpeg', 'image/webp', 'image/gif']::text[]
@@ -1065,7 +1065,7 @@ on storage.objects
 for select
 to anon, authenticated
 using (
-    bucket_id = 'nexus-hack-content'
+    bucket_id = 'glizzy-net-content'
     and name like 'content/%'
 );
 
@@ -1074,12 +1074,12 @@ on storage.objects
 for all
 to authenticated
 using (
-    bucket_id = 'nexus-hack-content'
+    bucket_id = 'glizzy-net-content'
     and name like 'content/%'
     and public.is_license_admin()
 )
 with check (
-    bucket_id = 'nexus-hack-content'
+    bucket_id = 'glizzy-net-content'
     and name like 'content/%'
     and public.is_license_admin()
 );
@@ -1091,14 +1091,14 @@ create policy "NEXUS HACK ui icons read"
 on storage.objects
 for select
 to anon, authenticated
-using (bucket_id = 'nexus-hack-ui' and name like 'ui-icons/%');
+using (bucket_id = 'glizzy-net-ui' and name like 'ui-icons/%');
 
 create policy "NEXUS HACK ui icons admin manage"
 on storage.objects
 for all
 to authenticated
-using (bucket_id = 'nexus-hack-ui' and name like 'ui-icons/%' and public.is_license_admin())
-with check (bucket_id = 'nexus-hack-ui' and name like 'ui-icons/%' and public.is_license_admin());
+using (bucket_id = 'glizzy-net-ui' and name like 'ui-icons/%' and public.is_license_admin())
+with check (bucket_id = 'glizzy-net-ui' and name like 'ui-icons/%' and public.is_license_admin());
 
 create or replace function public.remote_content_safe_slug(p_value text, p_fallback text default 'file')
 returns text

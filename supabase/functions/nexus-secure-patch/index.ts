@@ -4,7 +4,7 @@
 // This function deliberately does not log keys, patch bodies, or device IDs.
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 
-const bucket = "nexus-hack-content";
+const bucket = "glizzy-net-content";
 const maxBytes = 12 * 1024 * 1024;
 const encoder = new TextEncoder();
 const magic = encoder.encode("NEX1");

@@ -417,8 +417,8 @@ private struct GreegLicenseView: View {
 }
 
 enum SupabaseLicenseConfig {
-    static let projectURL = URL(string: "https://oxtyyazqagmfhkgprpsp.supabase.co")!
-    static let publishableKey = "sb_publishable_IEtNXoVHdutPKd4g_ej0MA_IF-yXUR8"
+    static let projectURL = URL(string: "https://bhrjmpyavonfhwoxwgqp.supabase.co")!
+    static let publishableKey = "sb_publishable_0z0lV0Z7QznQQQZZHDyhsA_Lx8NQIz1"
 }
 
 enum LicenseEntitlements {

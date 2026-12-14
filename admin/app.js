@@ -1,9 +1,9 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const SUPABASE_URL = "https://oxtyyazqagmfhkgprpsp.supabase.co";
-const SUPABASE_KEY = "sb_publishable_IEtNXoVHdutPKd4g_ej0MA_IF-yXUR8";
-const BUCKET = "nexus-hack-content";
-const UI_BUCKET = "nexus-hack-ui";
+const SUPABASE_URL = "https://bhrjmpyavonfhwoxwgqp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0z0lV0Z7QznQQQZZHDyhsA_Lx8NQIz1";
+const BUCKET = "glizzy-net-content";
+const UI_BUCKET = "glizzy-net-ui";
 const SCRIPT_VERSION = "20261024-3105-support";
 const DEFAULT_TARGET_BUNDLE = "com.dts.freefireth";
 const FREE_FIRE_MAX_BUNDLE = "com.dts.freefiremax";
@@ -1111,8 +1111,8 @@ async function createKeys(event) {
   const capabilities = els.specialAssetIndexerInput.checked ? ["special_assetindexer"] : [];
   capabilities.push(`category:${categoryID}`);
 
-  if (customKey && !customKey.startsWith("NEXUS-")) {
-    els.keysStatusText.textContent = "La key personalizada debe empezar con NEXUS-.";
+  if (customKey && !customKey.startsWith("GLIZZY-")) {
+    els.keysStatusText.textContent = "La key personalizada debe empezar con GLIZZY-.";
     return;
   }
 
@@ -1168,8 +1168,8 @@ async function createAppKeys(event) {
   const status = get("appKeysStatusText");
   const create = get("appCreateKeysButton");
   const custom = get("appCustomKeyInput").value.trim().toUpperCase();
-  if (custom && !custom.startsWith("NEXUS-")) {
-    status.textContent = "La key personalizada debe empezar con NEXUS-."; return;
+  if (custom && !custom.startsWith("GLIZZY-")) {
+    status.textContent = "La key personalizada debe empezar con GLIZZY-."; return;
   }
   const quantity = custom ? 1 : clampNumber(get("appKeyQuantityInput").value, 1, 200);
   const duration = durationToHours(get("appKeyDurationInput").value, get("appKeyDurationUnitInput").value);
