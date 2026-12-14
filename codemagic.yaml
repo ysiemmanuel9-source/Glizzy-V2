@@ -13,6 +13,10 @@ workflows:
     triggering:
       cancel_previous_builds: true
     scripts:
+      - name: Validar AppIcon y catálogos de recursos
+        script: |
+          set -euo pipefail
+          python3 scripts/validate_assets.py
       - name: Comprobar herramientas y esquema
         script: |
           set -euo pipefail
