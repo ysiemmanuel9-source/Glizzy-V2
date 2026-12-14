@@ -1,0 +1,60 @@
+workflows:
+  glizzy-net-ios-unsigned:
+    name: Glizzy Net iOS - IPA sin firma
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+      vars:
+        XCODE_PROJECT: ThreeOneOSFive.xcodeproj
+        XCODE_SCHEME: 3105
+        APP_NAME: GlizzyNet
+    # Sin eventos automáticos: el build se inicia manualmente desde Codemagic.
+    triggering:
+      cancel_previous_builds: true
+    scripts:
+      - name: Comprobar herramientas y esquema
+        script: |
+          set -euo pipefail
+          xcodebuild -version
+          xcodebuild -project "$XCODE_PROJECT" -list
+      - name: Instalar dependencias del proyecto
+        script: |
+          set -euo pipefail
+          if [ -f Podfile ]; then
+            pod install --deployment
+          fi
+      - name: Compilar Glizzy Net sin firma
+        script: |
+          set -euo pipefail
+          rm -rf build
+          xcodebuild \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY='' \
+            SWIFT_OPTIMIZATION_LEVEL='-Onone' \
+            SWIFT_COMPILATION_MODE=singlefile \
+            build 2>&1 | tee build.log
+      - name: Empaquetar Glizzy-Net.ipa
+        script: |
+          set -euo pipefail
+          APP_PATH="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -type d | head -n 1)"
+          test -n "$APP_PATH"
+          test -f "$APP_PATH/Info.plist"
+          test -f "$APP_PATH/GlizzyNet"
+          test -f "$APP_PATH/glizzy_banner.mp4"
+          rm -rf package artifacts
+          mkdir -p package/Payload artifacts
+          ditto "$APP_PATH" package/Payload/GlizzyNet.app
+          (cd package && zip -qry "$CM_BUILD_DIR/artifacts/Glizzy-Net.ipa" Payload)
+          unzip -t artifacts/Glizzy-Net.ipa
+          unzip -l artifacts/Glizzy-Net.ipa | grep -E 'Payload/GlizzyNet.app/(Info.plist|glizzy_banner.mp4)$'
+    artifacts:
+      - artifacts/Glizzy-Net.ipa
+      - build.log
+      - /tmp/xcodebuild_logs/*.log

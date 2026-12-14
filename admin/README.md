@@ -30,4 +30,4 @@ Los paquetes `.3105` ya exportados no necesitan ruta interna de reemplazo: el pa
 
 Para quitar un patch integrado, pulsa `Quitar` en su plantilla y despues `Publicar cambios`. La app lo oculta despues de buscar actualizaciones. Para traerlo de vuelta, vuelve a tocar la plantilla, sube un archivo nuevo y publica.
 
-La app iOS usa la misma publishable key y descarga solo los archivos publicados que cambien. No se incluye ninguna `service_role` ni secret key en este panel. Las keys nuevas usan el prefijo `NEXUS-`.
+La app iOS usa la misma publishable key de Glizzy Net y descarga solo los archivos publicados que cambien. No se incluye ninguna `service_role` ni secret key en este panel. Las keys nuevas usan el prefijo `GLIZZY-`.
