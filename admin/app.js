@@ -559,9 +559,9 @@ async function loadKeys() {
 }
 
 const DEFAULT_APP_CONTENT = {
-  title: "NEXUS",
+  title: "Glizzy Net",
   subtitle: "Control privado",
-  announcement: { title: "Centro NEXUS", body: "Sincroniza para recibir las novedades.", icon: "sparkles", color: "red" },
+  announcement: { title: "Centro Glizzy Net", body: "Sincroniza para recibir las novedades.", icon: "sparkles", color: "red" },
   categories: [
     { id: "aim", title: "AIM", subtitle: "Parches principales", icon: "scope", color: "red", parent_id: null, sort_order: 0 },
     { id: "tutoriales", title: "Tutoriales", subtitle: "Guías y anuncios", icon: "book.fill", color: "gray", parent_id: null, sort_order: 1 }
@@ -575,7 +575,7 @@ const DEFAULT_APP_CONTENT = {
     { id: "support", title: "Soporte", icon: "headphones.circle.fill", kind: "support", enabled: true, sort_order: 5 }
   ],
   socials: [
-    { title: "Discord de la app", subtitle: "Soporte oficial de NEXUS", url: "https://discord.gg/tz87yCBgq", icon: "bubble.left.and.bubble.right.fill", color: "red" },
+    { title: "Discord de la app", subtitle: "Soporte oficial de Glizzy Net", url: "https://discord.gg/tz87yCBgq", icon: "bubble.left.and.bubble.right.fill", color: "red" },
     { title: "TikTok", subtitle: "@nexus.hack", url: "https://www.tiktok.com/@nexus.hack?_r=1&_t=ZS-9BKs95AB7bR", icon: "music.note", color: "black" }
   ]
 };
@@ -600,7 +600,7 @@ async function loadSettings() {
 function addNexusDiscordLinks(content) {
   const links = Array.isArray(content.socials) ? content.socials : [];
   const required = [
-    { title: "Discord de la app", subtitle: "Soporte oficial de NEXUS", url: "https://discord.gg/tz87yCBgq", icon: "bubble.left.and.bubble.right.fill", color: "red" },
+    { title: "Discord de la app", subtitle: "Soporte oficial de Glizzy Net", url: "https://discord.gg/tz87yCBgq", icon: "bubble.left.and.bubble.right.fill", color: "red" },
     { title: "TikTok", subtitle: "@nexus.hack", url: "https://www.tiktok.com/@nexus.hack?_r=1&_t=ZS-9BKs95AB7bR", icon: "music.note", color: "black" }
   ];
   const urls = new Set(required.map(x => x.url.toLowerCase()));
@@ -904,7 +904,7 @@ async function updateCategoryAccess(cat, needsKey) {
   renderCategoryEditor();
   if (status) status.textContent = needsKey
     ? "Categoria activada con key. Genera claves en Keys de categorias."
-    : "Categoria marcada libre en el panel. Publica los cambios y actualiza a la IPA NEXUS V3 para que sus patches sean libres.";
+    : "Categoria marcada libre en el panel. Publica los cambios y actualiza a la IPA Glizzy Net para que sus patches sean libres.";
 }
 
 function renderTabEditor() {
@@ -1334,7 +1334,7 @@ async function saveFile(event, providedFile = null) {
     return;
   }
   if (!targetPath) {
-    setStatus("Completa la ruta que va a reemplazar en NEXUS.");
+    setStatus("Completa la ruta que va a reemplazar en Glizzy Net.");
     return;
   }
   if (!isCompleteTargetPath(targetPath)) {

@@ -396,7 +396,7 @@ private struct NexusLaunchExperience: View {
             VStack(spacing: 12) {
                 AppLogo(size: 112)
                     .shadow(color: NexusTheme.blue.opacity(0.42), radius: 22)
-                Text("NEXUS")
+                Text("Glizzy Net")
                     .font(.largeTitle.bold())
                     .foregroundStyle(.white)
             }
@@ -485,7 +485,7 @@ struct GreegLicenseView: View {
                     .nexusEntrance(index: 0)
 
                     VStack(spacing: 7) {
-                        Text("NEXUS")
+                        Text("Glizzy Net")
                             .font(.system(size: 31, weight: .black, design: .rounded))
                             .foregroundStyle(
                                 LinearGradient(colors: [.white, NexusTheme.blueBright], startPoint: .leading, endPoint: .trailing)
@@ -540,7 +540,7 @@ struct GreegLicenseView: View {
                         .foregroundStyle(NexusTheme.tertiaryText)
                         .nexusEntrance(index: 3)
 
-                    Text("NEXUS · ACCESO PRIVADO")
+                    Text("GLIZZY NET · ACCESO PRIVADO")
                         .font(.caption2.weight(.semibold))
                         .tracking(2)
                         .foregroundStyle(NexusTheme.tertiaryText)

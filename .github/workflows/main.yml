@@ -1,4 +1,4 @@
-name: Build NEXUS HACK IPA
+name: Build Glizzy Net IPA
 
 on:
   workflow_dispatch:
@@ -101,7 +101,7 @@ jobs:
           print(".3105 automatic unlock configured without exposing the password")
           PY
 
-      - name: Compilar NEXUS HACK
+      - name: Compilar Glizzy Net
         run: |
           set -o pipefail
           xcodebuild \
@@ -143,44 +143,44 @@ jobs:
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
 
-          zip -r NEXUS_HACK_unsigned.ipa Payload
+          zip -r Glizzy_Net_unsigned.ipa Payload
 
           echo "IPA creada correctamente:"
-          ls -lh NEXUS_HACK_unsigned.ipa
+          ls -lh Glizzy_Net_unsigned.ipa
 
       - name: Subir IPA
         uses: actions/upload-artifact@v4
         with:
-          name: NEXUS-HACK-unsigned
-          path: NEXUS_HACK_unsigned.ipa
+          name: Glizzy-Net-unsigned
+          path: Glizzy_Net_unsigned.ipa
           if-no-files-found: error
           retention-days: 30
 
       - name: Empaquetar panel admin
         run: |
           set -euo pipefail
-          zip -r NEXUS_HACK_ADMIN_panel.zip admin supabase/remote_content_setup.sql supabase/licenses_setup.sql supabase/admin_emails_setup.sql
-          ls -lh NEXUS_HACK_ADMIN_panel.zip
+          zip -r Glizzy_Net_ADMIN_panel.zip admin supabase/remote_content_setup.sql supabase/licenses_setup.sql supabase/admin_emails_setup.sql
+          ls -lh Glizzy_Net_ADMIN_panel.zip
 
       - name: Subir panel admin
         uses: actions/upload-artifact@v4
         with:
-          name: NEXUS-HACK-admin-panel
-          path: NEXUS_HACK_ADMIN_panel.zip
+          name: Glizzy-Net-admin-panel
+          path: Glizzy_Net_ADMIN_panel.zip
           if-no-files-found: error
           retention-days: 30
 
       - name: Empaquetar panel de keys
         run: |
           set -euo pipefail
-          zip -r NEXUS_HACK_KEYS_panel.zip admin supabase/licenses_setup.sql supabase/admin_emails_setup.sql
-          ls -lh NEXUS_HACK_KEYS_panel.zip
+          zip -r Glizzy_Net_KEYS_panel.zip admin supabase/licenses_setup.sql supabase/admin_emails_setup.sql
+          ls -lh Glizzy_Net_KEYS_panel.zip
 
       - name: Subir panel de keys
         uses: actions/upload-artifact@v4
         with:
-          name: NEXUS-HACK-keys-panel
-          path: NEXUS_HACK_KEYS_panel.zip
+          name: Glizzy-Net-keys-panel
+          path: Glizzy_Net_KEYS_panel.zip
           if-no-files-found: error
           retention-days: 30
 

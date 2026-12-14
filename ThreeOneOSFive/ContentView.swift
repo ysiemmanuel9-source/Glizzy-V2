@@ -180,7 +180,7 @@ private struct NexusMembershipView: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(isUnlocked ? "Membresía activa" : "Sin membresía")
                                         .font(.title3.weight(.black))
-                                    Text(isUnlocked ? "Acceso verificado a NEXUS" : "Activa tu key para desbloquear funciones privadas")
+                                    Text(isUnlocked ? "Acceso verificado a Glizzy Net" : "Activa tu key para desbloquear funciones privadas")
                                         .font(.subheadline)
                                         .foregroundStyle(NexusTheme.secondaryText)
                                 }
@@ -312,7 +312,7 @@ private struct NexusSupportView: View {
         [
             NexusAppSocial(
                 title: "Discord de la app",
-                subtitle: "Soporte oficial y ayuda de NEXUS",
+                subtitle: "Soporte oficial y ayuda de Glizzy Net",
                 url: "https://discord.gg/tz87yCBgq",
                 icon: "bubble.left.and.bubble.right.fill",
                 color: "red"
@@ -330,7 +330,7 @@ private struct NexusSupportView: View {
                             .foregroundStyle(.white)
                         Text("Centro de soporte")
                             .font(.largeTitle.weight(.black))
-                        Text("Ayuda, anuncios y comunidad NEXUS")
+                        Text("Ayuda, anuncios y comunidad Glizzy Net")
                             .font(.subheadline)
                             .foregroundStyle(NexusTheme.secondaryText)
                             .multilineTextAlignment(.center)
@@ -539,7 +539,7 @@ private struct NexusCategoryTabView: View {
                             NexusRemoteArtwork(systemName: category.icon, iconURL: category.iconURL, tint: nexusCategoryColor(category.color), size: 48)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(category.title).font(.title3.weight(.black))
-                                Text(category.subtitle.isEmpty ? "Contenido remoto de NEXUS" : category.subtitle)
+                                Text(category.subtitle.isEmpty ? "Contenido remoto de Glizzy Net" : category.subtitle)
                                     .font(.subheadline).foregroundStyle(.secondary)
                             }
                             Spacer()
@@ -827,7 +827,7 @@ private struct GreegHomeView: View {
                     .frame(width: 58, height: 58)
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("NEXUS")
+                        Text("Glizzy Net")
                             .font(.system(size: 24, weight: .black, design: .rounded))
                             .lineLimit(1)
                             .minimumScaleFactor(0.68)
@@ -1020,7 +1020,7 @@ private struct GreegHomeView: View {
         }
         if !socials.isEmpty { return socials }
         return [
-            NexusAppSocial(title: "Discord de la app", subtitle: "Soporte oficial de NEXUS", url: "https://discord.gg/tz87yCBgq", icon: "bubble.left.and.bubble.right.fill", color: "red"),
+            NexusAppSocial(title: "Discord de la app", subtitle: "Soporte oficial de Glizzy Net", url: "https://discord.gg/tz87yCBgq", icon: "bubble.left.and.bubble.right.fill", color: "red"),
             NexusAppSocial(title: "TikTok", subtitle: "@nexus.hack", url: "https://www.tiktok.com/@nexus.hack?_r=1&_t=ZS-9BKs95AB7bR", icon: "music.note", color: "black")
         ]
     }
@@ -1056,7 +1056,7 @@ private struct GreegHomeView: View {
             NexusFullTextDetailView(
                 title: announcement.title,
                 bodyText: announcement.body,
-                section: "Anuncio de NEXUS",
+                section: "Anuncio de Glizzy Net",
                 icon: announcement.icon,
                 tint: themeColor(announcement.color)
             )
@@ -1385,7 +1385,7 @@ private struct RemoteFileMiniRow: View {
             NexusFullTextDetailView(
                 title: file.name,
                 bodyText: readableText,
-                section: "Tutorial de NEXUS",
+                section: "Tutorial de Glizzy Net",
                 icon: "doc.text.fill",
                 tint: tint
             )
@@ -1685,7 +1685,7 @@ private func remotePatchErrorMessage(_ error: PatchPackageError) -> String {
     case .targetOccupied:
         return "Hay otro patch en esa ubicación y no se pudo cerrar su operación anterior. No se sobrescribió ningún archivo."
     case .restoreTargetsChanged:
-        return "El archivo activo cambió fuera de NEXUS. Por seguridad, no se sobrescribió; restaura o revisa ese patch antes de continuar."
+        return "El archivo activo cambió fuera de Glizzy Net. Por seguridad, no se sobrescribió; restaura o revisa ese patch antes de continuar."
     default:
         return error.localizedDescription
     }
@@ -1922,7 +1922,7 @@ private struct GreegPatchLibraryView: View {
             HStack(spacing: 12) {
                 AppLogo(size: 40)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Centro NEXUS")
+                    Text("Centro Glizzy Net")
                         .font(.headline.weight(.black))
                     Text("\(visibleItems.count) archivos privados")
                         .font(.caption.weight(.semibold))
@@ -2227,7 +2227,7 @@ private struct GreegPatchRow: View {
                         )
 
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(project?.name ?? "Archivo NEXUS")
+                            Text(project?.name ?? "Archivo Glizzy Net")
                                 .font(.headline.weight(.black))
                                 .foregroundStyle(.white)
                                 .lineLimit(2)
@@ -2262,7 +2262,7 @@ private struct GreegPatchRow: View {
     }
 
     private var iconName: String {
-        let name = (project?.name ?? "Archivo NEXUS").lowercased()
+        let name = (project?.name ?? "Archivo Glizzy Net").lowercased()
         if name.contains("cuello") {
             return "link.circle.fill"
         }
@@ -2401,7 +2401,7 @@ private struct GreegPatchDetailView: View {
                 HStack(spacing: 14) {
                     AppRowIcon(systemName: kind.iconName, tint: kind.tint, symbolSize: 16, frameSize: 40)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(project?.name ?? "Archivo NEXUS")
+                        Text(project?.name ?? "Archivo Glizzy Net")
                             .font(.system(size: 24, weight: .black, design: .rounded))
                             .lineLimit(2)
                             .minimumScaleFactor(0.75)
@@ -2742,7 +2742,7 @@ private struct GreegSocialView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Redes oficiales")
                             .font(.system(size: 26, weight: .black, design: .rounded))
-                        Text("Canal privado de NEXUS HACK.")
+                        Text("Canal privado de Glizzy Net.")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)
                     }

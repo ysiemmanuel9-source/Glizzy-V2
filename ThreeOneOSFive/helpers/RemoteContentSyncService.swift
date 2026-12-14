@@ -374,7 +374,7 @@ struct NexusAppContent: Codable, Equatable {
         NexusAppTab(id: "membership", title: "Membresía", icon: "person.crop.circle.fill", kind: "membership", sortOrder: 4),
         NexusAppTab(id: "support", title: "Soporte", icon: "headphones.circle.fill", kind: "support", sortOrder: 5)
     ]
-    static let empty = NexusAppContent(title: "NEXUS", subtitle: "Control privado", announcement: nil, categories: [], socials: [], tabs: defaultTabs)
+    static let empty = NexusAppContent(title: "Glizzy Net", subtitle: "Control privado", announcement: nil, categories: [], socials: [], tabs: defaultTabs)
 
     init(title: String, subtitle: String, announcement: NexusAppAnnouncement?, categories: [NexusAppCategory], socials: [NexusAppSocial], tabs: [NexusAppTab] = defaultTabs) {
         self.title = title; self.subtitle = subtitle; self.announcement = announcement; self.categories = categories; self.socials = socials; self.tabs = tabs
@@ -382,7 +382,7 @@ struct NexusAppContent: Codable, Equatable {
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        title = (try? c.decode(String.self, forKey: .title)) ?? "NEXUS"
+        title = (try? c.decode(String.self, forKey: .title)) ?? "Glizzy Net"
         subtitle = (try? c.decode(String.self, forKey: .subtitle)) ?? "Control privado"
         announcement = try? c.decodeIfPresent(NexusAppAnnouncement.self, forKey: .announcement)
         categories = (try? c.decode([NexusAppCategory].self, forKey: .categories)) ?? []
