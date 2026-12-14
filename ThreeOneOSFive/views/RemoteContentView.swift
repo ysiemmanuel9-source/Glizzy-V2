@@ -106,7 +106,7 @@ private struct RemoteContentStatusCard: View {
             HStack(spacing: 14) {
                 AppRowIcon(
                     systemName: store.isBusy ? "arrow.triangle.2.circlepath" : "icloud.fill",
-                    tint: store.isBusy ? Color(red: 0.26, green: 0.72, blue: 1.0) : AppTheme.accent,
+                    tint: store.isBusy ? NexusTheme.blue : AppTheme.accent,
                     symbolSize: 18,
                     frameSize: 42
                 )
@@ -212,7 +212,7 @@ private struct RemoteContentFileRow: View {
     private var tint: Color {
         switch file.category.lowercased() {
         case "images", "image", "media":
-            return Color(red: 0.26, green: 0.72, blue: 1.0)
+            return NexusTheme.blue
         case "configs", "config":
             return .green
         default:

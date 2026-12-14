@@ -315,7 +315,7 @@ private struct NexusSupportView: View {
                 subtitle: "Soporte oficial y ayuda de NEXUS",
                 url: "https://discord.gg/tz87yCBgq",
                 icon: "bubble.left.and.bubble.right.fill",
-                color: "blue"
+                color: "red"
             )
         ]
     }
@@ -945,7 +945,7 @@ private struct GreegHomeView: View {
                 HStack(spacing: 12) {
                     AppRowIcon(
                         systemName: remoteContentStore.isBusy ? "arrow.triangle.2.circlepath" : "icloud.fill",
-                        tint: Color(red: 0.27, green: 0.71, blue: 1),
+                        tint: NexusTheme.blue,
                         symbolSize: 16,
                         frameSize: 38
                     )
@@ -1020,7 +1020,7 @@ private struct GreegHomeView: View {
         }
         if !socials.isEmpty { return socials }
         return [
-            NexusAppSocial(title: "Discord de la app", subtitle: "Soporte oficial de NEXUS", url: "https://discord.gg/tz87yCBgq", icon: "bubble.left.and.bubble.right.fill", color: "blue"),
+            NexusAppSocial(title: "Discord de la app", subtitle: "Soporte oficial de NEXUS", url: "https://discord.gg/tz87yCBgq", icon: "bubble.left.and.bubble.right.fill", color: "red"),
             NexusAppSocial(title: "TikTok", subtitle: "@nexus.hack", url: "https://www.tiktok.com/@nexus.hack?_r=1&_t=ZS-9BKs95AB7bR", icon: "music.note", color: "black")
         ]
     }

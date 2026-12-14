@@ -6,9 +6,9 @@
   --line: #29415d;
   --text: #f4f7fb;
   --muted: #95a0ad;
-  --accent: #2f8fff;
-  --accent-strong: #69b2ff;
-  --blue: #2f8fff;
+  --accent: #f20d24;
+  --accent-strong: #ff5261;
+  --blue: #f20d24;
   --green: #4bd47b;
   --warning: #f5b84b;
 }
@@ -277,7 +277,7 @@ h3 {
   display: grid;
   place-items: center;
   color: var(--accent-strong);
-  background: rgba(47, 143, 255, 0.14);
+  background: rgba(242, 13, 36, 0.14);
   border-radius: 9px;
 }
 
@@ -618,7 +618,7 @@ textarea:focus {
 }
 
 .styleAntena {
-  color: #69b2ff;
+  color: #ff5261;
   background: rgba(47, 143, 255, 0.14);
 }
 

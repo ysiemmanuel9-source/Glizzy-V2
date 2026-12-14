@@ -561,9 +561,9 @@ async function loadKeys() {
 const DEFAULT_APP_CONTENT = {
   title: "NEXUS",
   subtitle: "Control privado",
-  announcement: { title: "Centro NEXUS", body: "Sincroniza para recibir las novedades.", icon: "sparkles", color: "blue" },
+  announcement: { title: "Centro NEXUS", body: "Sincroniza para recibir las novedades.", icon: "sparkles", color: "red" },
   categories: [
-    { id: "aim", title: "AIM", subtitle: "Parches principales", icon: "scope", color: "blue", parent_id: null, sort_order: 0 },
+    { id: "aim", title: "AIM", subtitle: "Parches principales", icon: "scope", color: "red", parent_id: null, sort_order: 0 },
     { id: "tutoriales", title: "Tutoriales", subtitle: "Guías y anuncios", icon: "book.fill", color: "gray", parent_id: null, sort_order: 1 }
   ],
   tabs: [
@@ -575,7 +575,7 @@ const DEFAULT_APP_CONTENT = {
     { id: "support", title: "Soporte", icon: "headphones.circle.fill", kind: "support", enabled: true, sort_order: 5 }
   ],
   socials: [
-    { title: "Discord de la app", subtitle: "Soporte oficial de NEXUS", url: "https://discord.gg/tz87yCBgq", icon: "bubble.left.and.bubble.right.fill", color: "blue" },
+    { title: "Discord de la app", subtitle: "Soporte oficial de NEXUS", url: "https://discord.gg/tz87yCBgq", icon: "bubble.left.and.bubble.right.fill", color: "red" },
     { title: "TikTok", subtitle: "@nexus.hack", url: "https://www.tiktok.com/@nexus.hack?_r=1&_t=ZS-9BKs95AB7bR", icon: "music.note", color: "black" }
   ]
 };
@@ -600,7 +600,7 @@ async function loadSettings() {
 function addNexusDiscordLinks(content) {
   const links = Array.isArray(content.socials) ? content.socials : [];
   const required = [
-    { title: "Discord de la app", subtitle: "Soporte oficial de NEXUS", url: "https://discord.gg/tz87yCBgq", icon: "bubble.left.and.bubble.right.fill", color: "blue" },
+    { title: "Discord de la app", subtitle: "Soporte oficial de NEXUS", url: "https://discord.gg/tz87yCBgq", icon: "bubble.left.and.bubble.right.fill", color: "red" },
     { title: "TikTok", subtitle: "@nexus.hack", url: "https://www.tiktok.com/@nexus.hack?_r=1&_t=ZS-9BKs95AB7bR", icon: "music.note", color: "black" }
   ];
   const urls = new Set(required.map(x => x.url.toLowerCase()));
@@ -826,7 +826,7 @@ function renderCategoryEditor() {
   els.categoryList.innerHTML = categories.length ? orderedCategories.map((category) => `
     <article class="categoryEditorCard">
       <div class="categoryEditorIcon"><span class="sfIcon">${escapeHtml(category.icon || "square.grid.2x2.fill")}</span></div>
-      <div class="categoryEditorMain"><strong>${escapeHtml(categoryPath(category.id, categories))}</strong><span>${escapeHtml(category.subtitle || "Sin descripción")}</span><small>${escapeHtml(category.color || "blue")} · ${categoryContentType(category) === "container" ? "Contenedor" : categoryContentType(category) === "text" ? "Texto" : "Patch"} · orden ${Number(category.sort_order || 0)}</small></div>
+      <div class="categoryEditorMain"><strong>${escapeHtml(categoryPath(category.id, categories))}</strong><span>${escapeHtml(category.subtitle || "Sin descripción")}</span><small>${escapeHtml(category.color || "red")} · ${categoryContentType(category) === "container" ? "Contenedor" : categoryContentType(category) === "text" ? "Texto" : "Patch"} · orden ${Number(category.sort_order || 0)}</small></div>
       <div class="categoryEditorActions"><button class="ghost categoryEditButton" data-category-id="${escapeHtml(category.id)}" type="button">Editar</button><button class="ghost categoryKeysButton" data-category-id="${escapeHtml(category.id)}" type="button">Gestionar keys</button><button class="ghost categoryDeleteButton" data-category-id="${escapeHtml(category.id)}" type="button">Eliminar</button></div>
     </article>`).join("") : '<p class="muted">Todavía no hay categorías. Pulsa Nueva categoría.</p>';
   els.categoryList.querySelectorAll(".categoryEditButton").forEach((button) => button.addEventListener("click", () => openCategoryEditor(button.dataset.categoryId)));
@@ -885,7 +885,7 @@ async function updateCategoryAccess(cat, needsKey) {
   let configured = copy.categories.find(c => c.id === cat.id);
   if (!configured) {
     configured = { id: cat.id, title: cat.title || cat.id, subtitle: cat.subtitle || "",
-      icon: cat.icon || "shippingbox.fill", color: cat.color || "blue",
+      icon: cat.icon || "shippingbox.fill", color: cat.color || "red",
       content_type: "patch", parent_id: cat.parent_id || null, sort_order: Number(cat.sort_order || 0) };
     copy.categories.push(configured);
   }
@@ -949,7 +949,7 @@ function openCategoryEditor(id = "") {
   els.categoryNameInput.value = category?.title || "";
   els.categorySubtitleInput.value = category?.subtitle || "";
   els.categoryIconInput.value = category?.icon || "square.grid.2x2.fill";
-  els.categoryColorInput.value = category?.color || "blue";
+  els.categoryColorInput.value = category?.color || "red";
   const hasChildren = Boolean(category && (state.appContent?.categories || []).some((item) => item.parent_id === category.id));
   els.categoryContentTypeInput.value = hasChildren ? "container" : categoryContentType(category);
   els.categoryContentTypeInput.closest("label")?.classList.remove("hidden");
@@ -971,7 +971,7 @@ function openTabEditor(id) {
   els.categoryNameInput.value = tab.title || "";
   els.categorySubtitleInput.value = "";
   els.categoryIconInput.value = tab.icon || "square.grid.2x2.fill";
-  els.categoryColorInput.value = "blue";
+  els.categoryColorInput.value = "red";
   els.categoryContentTypeInput.value = "patch";
   els.categoryContentTypeInput.closest("label")?.classList.add("hidden");
   els.categoryOrderInput.value = String(tab.sort_order || 0);

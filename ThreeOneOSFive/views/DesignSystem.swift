@@ -8,8 +8,9 @@ enum NexusTheme {
     static let border = Color.white.opacity(0.14)
     static let secondaryText = Color(uiColor: UIColor(red: 0.60, green: 0.60, blue: 0.64, alpha: 1))
     static let tertiaryText = Color(uiColor: UIColor(red: 0.36, green: 0.36, blue: 0.40, alpha: 1))
-    static let blue = Color(uiColor: UIColor(red: 0.039, green: 0.518, blue: 1.0, alpha: 1))
-    static let blueBright = Color(uiColor: UIColor(red: 0.35, green: 0.66, blue: 1.0, alpha: 1))
+    // Brand accent: the former blue palette is now red across the app.
+    static let blue = Color(uiColor: UIColor(red: 0.95, green: 0.08, blue: 0.10, alpha: 1))
+    static let blueBright = Color(uiColor: UIColor(red: 1.0, green: 0.24, blue: 0.28, alpha: 1))
     static let success = Color(uiColor: UIColor(red: 0.196, green: 0.843, blue: 0.294, alpha: 1))
     static let danger = Color(uiColor: UIColor(red: 1.0, green: 0.271, blue: 0.227, alpha: 1))
     static let cardRadius: CGFloat = 22

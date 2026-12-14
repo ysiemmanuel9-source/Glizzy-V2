@@ -243,7 +243,7 @@ private struct DashboardView: View {
                         icon: "sparkles",
                         title: "Shaders",
                         subtitle: "Optional visual bundle",
-                        tint: Color(red: 0.26, green: 0.72, blue: 1.0)
+                        tint: AppTheme.accent
                     )
                     HomePatchRow(
                         icon: "speedometer",

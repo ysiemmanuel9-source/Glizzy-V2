@@ -546,7 +546,7 @@ private struct PatchVisualStyle {
             detail = "Library preferences"
         } else if searchable.contains("shader") {
             icon = "sparkles"
-            tint = Color(red: 0.26, green: 0.72, blue: 1.0)
+            tint = AppTheme.accent
             subtitle = "Shader bundle"
             detail = "Optional visual content"
         } else {
