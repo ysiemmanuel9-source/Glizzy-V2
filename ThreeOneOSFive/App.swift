@@ -3,6 +3,7 @@ import UIKit
 import Security
 import Combine
 import AVFoundation
+import AVKit
 import WebKit
 
 final class NexusAudioPlayer: NSObject, AVAudioPlayerDelegate {
@@ -365,21 +366,28 @@ class AppState: ObservableObject {
     }
 }
 
-private struct NexusIntroWebView: UIViewRepresentable {
-    func makeUIView(context: Context) -> WKWebView {
-        let config = WKWebViewConfiguration()
-        config.defaultWebpagePreferences.allowsContentJavaScript = true
-        let web = WKWebView(frame: .zero, configuration: config)
-        web.isOpaque = false
-        web.backgroundColor = .clear
-        web.scrollView.isScrollEnabled = false
-        web.scrollView.backgroundColor = .clear
-        if let url = Bundle.main.url(forResource: "nexus_intro_animation", withExtension: "html") {
-            web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+private struct NexusIntroVideoView: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView(frame: .zero)
+        view.backgroundColor = .black
+        guard let url = Bundle.main.url(forResource: "glizzy_banner", withExtension: "mp4") else {
+            log("intro: missing bundled glizzy_banner.mp4")
+            return view
         }
-        return web
+        let player = AVPlayer(url: url)
+        player.isMuted = true
+        let layer = AVPlayerLayer(player: player)
+        layer.videoGravity = .resizeAspectFill
+        view.layer.addSublayer(layer)
+        layer.frame = view.bounds
+        objc_setAssociatedObject(view, "glizzyIntroPlayer", player, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        player.play()
+        return view
     }
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
+
+    func updateUIView(_ uiView: UIView, context: Context) {
+        uiView.layer.sublayers?.compactMap { $0 as? AVPlayerLayer }.forEach { $0.frame = uiView.bounds }
+    }
 }
 
 private struct NexusLaunchExperience: View {
@@ -391,8 +399,7 @@ private struct NexusLaunchExperience: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            // Always draw a native first frame. The WebView's 3D scene loads
-            // asynchronously, so this prevents a black flash on cold launch.
+            // Always draw a native first frame while the banner video starts.
             VStack(spacing: 12) {
                 AppLogo(size: 112)
                     .shadow(color: NexusTheme.blue.opacity(0.42), radius: 22)
@@ -401,17 +408,16 @@ private struct NexusLaunchExperience: View {
                     .foregroundStyle(.white)
             }
             if !reduceMotion {
-                NexusIntroWebView().ignoresSafeArea()
+                NexusIntroVideoView().ignoresSafeArea()
             }
         }
         .onAppear {
             guard !didStart else { return }
             didStart = true
-            let duration = reduceMotion ? 0.6 : 4.35
+            let duration = reduceMotion ? 0.6 : 6.0
 
             // Leave the initial frame to SwiftUI before doing audio/WebKit work.
             DispatchQueue.main.async {
-                NexusAudioPlayer.shared.play(named: "nexus_intro")
                 DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
                     guard !self.didFinish else { return }
                     self.didFinish = true

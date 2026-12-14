@@ -79,8 +79,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${NEXUS_3105_PASSWORD:-}" ]; then
-            echo "::error::Falta configurar el secreto NEXUS_3105_PASSWORD en Settings > Secrets and variables > Actions."
-            exit 1
+            echo "::warning::NEXUS_3105_PASSWORD no está configurado; se continuará sin desbloqueo automático de paquetes .3105."
+            exit 0
           fi
           python3 - <<'PY'
           import json
