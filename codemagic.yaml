@@ -58,7 +58,24 @@ workflows:
           (cd package && zip -qry "$CM_BUILD_DIR/artifacts/Glizzy-Net.ipa" Payload)
           unzip -t artifacts/Glizzy-Net.ipa
           unzip -l artifacts/Glizzy-Net.ipa | grep -E 'Payload/GlizzyNet.app/(Info.plist|glizzy_banner.mp4)$'
+      - name: Empaquetar panel de keys y archivos
+        script: |
+          set -euo pipefail
+          test -f admin/index.html
+          test -f admin/styles.css
+          test -f admin/app.js
+          test -f supabase/licenses_setup.sql
+          test -f supabase/remote_content_setup.sql
+          test -f supabase/admin_emails_setup.sql
+          mkdir -p artifacts
+          zip -qry artifacts/Glizzy-Net-admin-panel.zip \
+            admin \
+            supabase/licenses_setup.sql \
+            supabase/remote_content_setup.sql \
+            supabase/admin_emails_setup.sql
+          unzip -t artifacts/Glizzy-Net-admin-panel.zip
     artifacts:
       - artifacts/Glizzy-Net.ipa
+      - artifacts/Glizzy-Net-admin-panel.zip
       - build.log
       - /tmp/xcodebuild_logs/*.log
