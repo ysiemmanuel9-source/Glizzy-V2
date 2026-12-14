@@ -395,6 +395,7 @@ private struct NexusLaunchExperience: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var didFinish = false
     @State private var didStart = false
+    @State private var introAudio: AVAudioPlayer?
 
     var body: some View {
         ZStack {
@@ -414,7 +415,20 @@ private struct NexusLaunchExperience: View {
         .onAppear {
             guard !didStart else { return }
             didStart = true
-            let duration = reduceMotion ? 0.6 : 6.0
+            let duration = reduceMotion ? 0.6 : 10.834
+
+            if let audioURL = Bundle.main.url(forResource: "glizzy_intro_voice", withExtension: "mp3") {
+                do {
+                    let player = try AVAudioPlayer(contentsOf: audioURL)
+                    player.prepareToPlay()
+                    player.play()
+                    introAudio = player
+                } catch {
+                    log("intro: unable to play glizzy_intro_voice.mp3: \(error.localizedDescription)")
+                }
+            } else {
+                log("intro: missing bundled glizzy_intro_voice.mp3")
+            }
 
             // Leave the initial frame to SwiftUI before doing audio/WebKit work.
             DispatchQueue.main.async {
@@ -506,7 +520,7 @@ struct GreegLicenseView: View {
                         VStack(spacing: 12) {
                             HStack(spacing: 10) {
                                 NexusIconTile(systemName: "key.fill", tint: NexusTheme.blue, size: 38)
-                                TextField("NEXUS-ABCD-EF12-3456", text: $key)
+                                TextField("GLIZZY-E702-027B-1048-EAD0-E9BD", text: $key)
                                     .textInputAutocapitalization(.characters)
                                     .autocorrectionDisabled()
                                     .foregroundStyle(.white)

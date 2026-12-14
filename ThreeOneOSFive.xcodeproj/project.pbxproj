@@ -82,6 +82,7 @@
 		3105N200 /* nexus_intro.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 3105N100; };
 		3105N203 /* nexus_intro_animation.html in Resources */ = {isa = PBXBuildFile; fileRef = 3105N103; };
 		3105N204 /* glizzy_banner.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 3105N104; };
+		3105N205 /* glizzy_intro_voice.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 3105N105; };
 		3105N201 /* nexus_apply.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 3105N101; };
 		3105N202 /* nexus_original.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 3105N102; };
 /* End PBXBuildFile section */
@@ -101,6 +102,7 @@
 		3105N100 /* nexus_intro.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = nexus_intro.mp3; sourceTree = "<group>"; };
 		3105N103 /* nexus_intro_animation.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = nexus_intro_animation.html; sourceTree = "<group>"; };
 		3105N104 /* glizzy_banner.mp4 */ = {isa = PBXFileReference; lastKnownFileType = video.mp4; path = glizzy_banner.mp4; sourceTree = "<group>"; };
+		3105N105 /* glizzy_intro_voice.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = glizzy_intro_voice.mp3; sourceTree = "<group>"; };
 		3105N101 /* nexus_apply.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = nexus_apply.mp3; sourceTree = "<group>"; };
 		3105N102 /* nexus_original.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = nexus_original.mp3; sourceTree = "<group>"; };
 		3105A040 /* bad_query.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bad_query.h; sourceTree = "<group>"; };
@@ -220,6 +222,7 @@
 				3105N100 /* nexus_intro.mp3 */,
 				3105N103 /* nexus_intro_animation.html */,
 				3105N104 /* glizzy_banner.mp4 */,
+				3105N105 /* glizzy_intro_voice.mp3 */,
 				3105N101 /* nexus_apply.mp3 */,
 				3105N102 /* nexus_original.mp3 */,
 				3105K101 /* BundledPatchPayloads */,
@@ -404,6 +407,7 @@
 				3105N200,
 				3105N203,
 				3105N204,
+				3105N205,
 				3105N201,
 				3105N202,
 			);

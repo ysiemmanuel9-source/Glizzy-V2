@@ -62,44 +62,21 @@ struct ContentView: View {
     }
 
     private var visibleTabs: [NexusAppTab] {
-        let configured = remoteContentStore.appContent.tabs
-        let sourceTabs = configured.isEmpty ? NexusAppContent.defaultTabs : configured
-
-        let configuredIDs = Set(sourceTabs.map(\.id))
-        let builtInAdditions = NexusAppContent.defaultTabs.filter {
-            ["files", "membership", "support"].contains($0.kind) && !configuredIDs.contains($0.id)
-        }
-        let categoryTabs = remoteContentStore.appContent.categories
-            .filter { $0.parentID == nil && !configuredIDs.contains($0.id) }
-            .map { category in
-                NexusAppTab(
-                    id: category.id,
-                    title: category.title,
-                    icon: category.icon,
-                    iconURL: category.iconURL,
-                    kind: "category",
-                    sortOrder: 1000 + category.sortOrder
-                )
-            }
-        let allTabs = (sourceTabs + builtInAdditions + categoryTabs)
-            .filter(\.enabled)
-            .sorted { $0.sortOrder < $1.sortOrder }
-
-        let withoutRemovedSections = allTabs.filter { !["installation", "socials"].contains($0.kind) }
-        guard !isUnlocked else { return withoutRemovedSections }
-        let publicKinds: Set<String> = ["home", "membership", "support"]
-        return withoutRemovedSections.filter { publicKinds.contains($0.kind) }
+        // La navegación pública de Glizzy Net tiene únicamente estas tres secciones.
+        // El contenido remoto sigue sincronizándose para las funciones internas, pero no
+        // puede crear pestañas adicionales ni mostrar la sección oculta de categorías.
+        return [
+            NexusAppTab(id: "home", title: "Inicio", icon: "house.fill", kind: "home", sortOrder: 0),
+            NexusAppTab(id: "membership", title: "Membresía", icon: "person.crop.circle.fill", kind: "membership", sortOrder: 1),
+            NexusAppTab(id: "support", title: "Soporte", icon: "headphones.circle.fill", kind: "support", sortOrder: 2)
+        ]
     }
 
     @ViewBuilder
     private func tabView(for tab: NexusAppTab) -> some View {
         switch tab.kind {
         case "home":
-            GreegHomeView(onSignOut: onSignOut, onOpenMembership: {
-                if let index = visibleTabs.firstIndex(where: { $0.kind == "membership" }) { tabNavigation.select(index) }
-            }) {
-                if let index = visibleTabs.firstIndex(where: { $0.kind == "files" }) { tabNavigation.select(index) }
-            }
+            GlizzyInformationHomeView()
         case "files":
             if let filesRoot = remoteContentStore.appContent.categories.first(where: {
                 $0.parentID == nil && ($0.id.caseInsensitiveCompare("files") == .orderedSame || $0.title.caseInsensitiveCompare("Archivos") == .orderedSame)
@@ -313,7 +290,7 @@ private struct NexusSupportView: View {
             NexusAppSocial(
                 title: "Discord de la app",
                 subtitle: "Soporte oficial y ayuda de Glizzy Net",
-                url: "https://discord.gg/tz87yCBgq",
+                url: "https://discord.gg/WCeEYkWN2t",
                 icon: "bubble.left.and.bubble.right.fill",
                 color: "red"
             )
@@ -733,6 +710,83 @@ private struct CompactTabLabel: View {
     }
 }
 
+private struct GlizzyProduct: Identifiable {
+    let id = UUID()
+    let title: String
+    let image: String
+    let price: String
+}
+
+private struct GlizzyInformationHomeView: View {
+    private let discordURL = URL(string: "https://discord.gg/WCeEYkWN2t")!
+    private let products = [
+        GlizzyProduct(title: "EXTERNAL PANEL IOS", image: "GlizzyProductExternalIOS", price: "30 días · 35 USD"),
+        GlizzyProduct(title: "EXTERNAL ANDROID", image: "GlizzyProductExternalAndroid", price: "7 días · 12 USD  ·  30 días · 20 USD"),
+        GlizzyProduct(title: "PROXY IOS", image: "GlizzyProductProxyIOS", price: "30 días · 25 USD"),
+        GlizzyProduct(title: "AIM KILL", image: "GlizzyProductAimKill", price: "7 días · 15 USD  ·  30 días · 25 USD"),
+        GlizzyProduct(title: "GLIZZY MODS", image: "GlizzyProductMods", price: "7 días · 10 USD  ·  30 días · 16 USD"),
+        GlizzyProduct(title: "PANEL ULTIMATE", image: "GlizzyProductPanelUltimate", price: "7 días · 10 USD  ·  30 días · 20 USD"),
+        GlizzyProduct(title: "BYPASS APK", image: "GlizzyProductBypassAPK", price: "7 días · 10 USD  ·  30 días · 18 USD"),
+        GlizzyProduct(title: "BYPASS UID", image: "GlizzyProductBypassUID", price: "7 días · 8 USD  ·  15 días · 10 USD  ·  30 días · 16 USD"),
+        GlizzyProduct(title: "BR MODS", image: "GlizzyProductBRMods", price: "7 días · 12 USD  ·  30 días · 18 USD")
+    ]
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("Todo lo que hacemos")
+                            .font(.largeTitle.weight(.black))
+                        Text("Información, productos y acceso directo a nuestro Discord.")
+                            .font(.subheadline)
+                            .foregroundStyle(NexusTheme.secondaryText)
+                    }
+                    .padding(.horizontal, 4)
+
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 14) {
+                        ForEach(products) { product in
+                            NexusCard(style: .solid) {
+                                VStack(alignment: .leading, spacing: 10) {
+                                    Image(product.image)
+                                        .resizable()
+                                        .scaledToFill()
+                                        .frame(height: 118)
+                                        .frame(maxWidth: .infinity)
+                                        .clipped()
+                                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    Text(product.title)
+                                        .font(.subheadline.weight(.black))
+                                        .lineLimit(2)
+                                    Text(product.price)
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(NexusTheme.secondaryText)
+                                        .lineLimit(3)
+                                        .minimumScaleFactor(0.75)
+                                    Link(destination: discordURL) {
+                                        Text("Discord")
+                                            .font(.caption.weight(.bold))
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 8)
+                                            .background(NexusTheme.danger, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                            .foregroundStyle(.white)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 14)
+                .padding(.bottom, 30)
+            }
+            .background(NexusBackground { Color.clear }.ignoresSafeArea())
+            .navigationTitle("Inicio")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}
+
 private struct GreegHomeView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var remoteContentStore: RemoteContentStore
@@ -1020,7 +1074,7 @@ private struct GreegHomeView: View {
         }
         if !socials.isEmpty { return socials }
         return [
-            NexusAppSocial(title: "Discord de la app", subtitle: "Soporte oficial de Glizzy Net", url: "https://discord.gg/tz87yCBgq", icon: "bubble.left.and.bubble.right.fill", color: "red"),
+            NexusAppSocial(title: "Discord de la app", subtitle: "Soporte oficial de Glizzy Net", url: "https://discord.gg/WCeEYkWN2t", icon: "bubble.left.and.bubble.right.fill", color: "red"),
             NexusAppSocial(title: "TikTok", subtitle: "@nexus.hack", url: "https://www.tiktok.com/@nexus.hack?_r=1&_t=ZS-9BKs95AB7bR", icon: "music.note", color: "black")
         ]
     }
@@ -1630,7 +1684,7 @@ private struct ContentKeyUnlockView: View {
                         .foregroundStyle(.secondary)
                 }
                 Section("Key de categoría") {
-                    SecureField("NEXUS-XXXX-XXXX", text: $key)
+                    SecureField("GLIZZY-E702-027B-1048-EAD0-E9BD", text: $key)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                     if !message.isEmpty {
