@@ -744,7 +744,7 @@ private struct GlizzyInformationHomeView: View {
                     }
                     .padding(.horizontal, 4)
 
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 12) {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 16) {
                         ForEach(products) { product in
                             NexusCard(style: .solid) {
                                 VStack(alignment: .leading, spacing: 8) {
@@ -758,11 +758,13 @@ private struct GlizzyInformationHomeView: View {
                                     Text(product.title)
                                         .font(.caption.weight(.black))
                                         .lineLimit(2)
+                                        .frame(maxWidth: .infinity, minHeight: 30, maxHeight: 30, alignment: .topLeading)
                                     Text(product.price)
                                         .font(.caption2.weight(.semibold))
                                         .foregroundStyle(NexusTheme.secondaryText)
                                         .lineLimit(3)
                                         .minimumScaleFactor(0.75)
+                                        .frame(maxWidth: .infinity, minHeight: 42, maxHeight: 42, alignment: .topLeading)
                                     Link(destination: discordURL) {
                                         Text("Discord")
                                             .font(.caption.weight(.bold))
@@ -772,7 +774,9 @@ private struct GlizzyInformationHomeView: View {
                                             .foregroundStyle(.white)
                                     }
                                 }
+                                .frame(maxWidth: .infinity, minHeight: 232, maxHeight: 232, alignment: .topLeading)
                             }
+                            .frame(maxWidth: .infinity, minHeight: 264, maxHeight: 264)
                         }
                     }
                 }
