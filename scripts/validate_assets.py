@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 import struct
 import sys
+import zipfile
 
 
 ROOT = Path("ThreeOneOSFive/Assets.xcassets")
@@ -62,9 +63,26 @@ for appicon in ROOT.rglob("*.appiconset"):
         if bit_depth not in (8, 16):
             errors.append(f"{path}: unsupported bit depth {bit_depth}")
 
+model = Path("ThreeOneOSFive/glizzy_character.usdz")
+if not model.is_file():
+    errors.append(f"{model}: missing 3D model")
+else:
+    try:
+        with zipfile.ZipFile(model) as archive:
+            entries = archive.infolist()
+            if not entries or entries[0].filename != "glizzy_character.usda":
+                errors.append(f"{model}: first entry must be glizzy_character.usda")
+            for entry in entries:
+                data_offset = entry.header_offset + 30 + len(entry.filename.encode("utf-8")) + len(entry.extra)
+                if data_offset % 64 != 0:
+                    errors.append(f"{model}: {entry.filename} is not 64-byte aligned")
+            archive.testzip()
+    except Exception as exc:
+        errors.append(f"{model}: invalid USDZ ({exc})")
+
 if errors:
     print("Asset validation failed:", file=sys.stderr)
     print("\n".join(f"- {error}" for error in errors), file=sys.stderr)
     raise SystemExit(1)
 
-print("Asset validation passed: all declared app icons are opaque 1024x1024 PNGs.")
+print("Asset validation passed: app icons and the aligned USDZ model are valid.")

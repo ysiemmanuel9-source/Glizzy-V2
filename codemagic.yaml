@@ -52,12 +52,13 @@ workflows:
           test -f "$APP_PATH/Info.plist"
           test -f "$APP_PATH/GlizzyNet"
           test -f "$APP_PATH/glizzy_banner.mp4"
+          test -f "$APP_PATH/glizzy_character.usdz"
           rm -rf package artifacts
           mkdir -p package/Payload artifacts
           ditto "$APP_PATH" package/Payload/GlizzyNet.app
           (cd package && zip -qry "$CM_BUILD_DIR/artifacts/Glizzy-Net.ipa" Payload)
           unzip -t artifacts/Glizzy-Net.ipa
-          unzip -l artifacts/Glizzy-Net.ipa | grep -E 'Payload/GlizzyNet.app/(Info.plist|glizzy_banner.mp4)$'
+          unzip -l artifacts/Glizzy-Net.ipa | grep -E 'Payload/GlizzyNet.app/(Info.plist|glizzy_banner.mp4|glizzy_character.usdz)$'
       - name: Empaquetar panel de keys y archivos
         script: |
           set -euo pipefail
