@@ -534,6 +534,10 @@ private struct NexusCategoryTabView: View {
                             Spacer()
                         }
                     }
+                    .overlay(
+                        RoundedRectangle(cornerRadius: NexusTheme.cardRadius, style: .continuous)
+                            .stroke(NexusTheme.blue.opacity(0.72), lineWidth: 1.2)
+                    )
                     .nexusEntrance(index: 0)
 
                     if category.title.localizedCaseInsensitiveContains("3d") || category.id.localizedCaseInsensitiveContains("3d") {
@@ -565,9 +569,13 @@ private struct NexusCategoryTabView: View {
                                             }
                                             Spacer()
                                             Image(systemName: "chevron.right")
-                                                .foregroundStyle(AppTheme.accent)
+                                                .foregroundStyle(NexusTheme.blue)
                                         }
                                     }
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: NexusTheme.cardRadius, style: .continuous)
+                                            .stroke(NexusTheme.blue.opacity(0.58), lineWidth: 1.1)
+                                    )
                                 }
                                 .buttonStyle(NexusPressStyle())
                             }
@@ -590,6 +598,10 @@ private struct NexusCategoryTabView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 18)
                             }
+                            .overlay(
+                                RoundedRectangle(cornerRadius: NexusTheme.cardRadius, style: .continuous)
+                                    .stroke(NexusTheme.blue.opacity(0.58), lineWidth: 1.1)
+                            )
                             .nexusEntrance(index: 2)
                         }
                     } else {
@@ -597,7 +609,7 @@ private struct NexusCategoryTabView: View {
                             VStack(spacing: 10) {
                                 ForEach(Array(files.enumerated()), id: \.element.id) { index, file in
                                     GreegPanel {
-                                        RemoteFileMiniRow(file: file, tint: AppTheme.accent)
+                                        RemoteFileMiniRow(file: file, tint: NexusTheme.blue)
                                     }
                                     .nexusEntrance(index: index + (childCategories.isEmpty ? 1 : 2))
                                 }
@@ -610,7 +622,7 @@ private struct NexusCategoryTabView: View {
                                     VStack(spacing: 12) {
                                         Image(systemName: "lock.shield.fill")
                                             .font(.system(size: 31))
-                                            .foregroundStyle(AppTheme.accent)
+                                            .foregroundStyle(NexusTheme.blue)
                                         Text("Categoría protegida")
                                             .font(.headline.weight(.black))
                                         Text("Puedes ver sus patches, pero necesitas una key válida para utilizarlos.")
@@ -620,7 +632,7 @@ private struct NexusCategoryTabView: View {
                                             showCategoryUnlock = true
                                         }
                                         .buttonStyle(.borderedProminent)
-                                        .tint(AppTheme.accent)
+                                        .tint(NexusTheme.blue)
                                     }
                                     .frame(maxWidth: .infinity)
                                     .padding(14)
@@ -659,26 +671,23 @@ private struct NexusCategoryTabView: View {
 
 private struct NexusThreeDHero: View {
     let category: NexusAppCategory
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         GreegPanel {
-            VStack(spacing: 10) {
-                NexusScene3DView()
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 278)
-                    .background(Color.black.opacity(0.24), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(AppTheme.accent.opacity(0.28), lineWidth: 1))
-                Text("Vista 3D")
-                    .font(.headline.weight(.black))
-                    .foregroundStyle(AppTheme.accent)
-                Text("Modelo 3D real: gira, acerca y aleja con los dedos")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
+            NexusScene3DView()
+                .frame(maxWidth: .infinity)
+                .frame(height: 310)
+                .background(Color.black, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .stroke(NexusTheme.blue.opacity(0.82), lineWidth: 1.6)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .padding(2)
         }
+        .overlay(
+            RoundedRectangle(cornerRadius: NexusTheme.cardRadius, style: .continuous)
+                .stroke(NexusTheme.blue.opacity(0.72), lineWidth: 1.2)
+        )
     }
 }
 
@@ -710,14 +719,21 @@ private struct NexusSceneKitPreview: UIViewRepresentable {
         let width = max(maximum.x - minimum.x, 1)
         let height = max(maximum.y - minimum.y, 1)
         let depth = max(maximum.z - minimum.z, 1)
-        let distance = max(width, max(height, depth)) * 2.5
+        let distance = max(width, max(height, depth)) * 1.55
 
         let cameraNode = SCNNode()
         cameraNode.name = "Glizzy preview camera"
         cameraNode.camera = SCNCamera()
-        cameraNode.camera?.fieldOfView = 38
+        cameraNode.camera?.fieldOfView = 32
         cameraNode.position = SCNVector3(center.x, center.y - distance, center.z + depth * 0.04)
         cameraNode.look(at: center)
+        let modelPivot = SCNNode()
+        modelPivot.name = "Glizzy rotating model"
+        for child in scene.rootNode.childNodes where child.camera == nil && child.light == nil {
+            modelPivot.addChildNode(child)
+        }
+        scene.rootNode.addChildNode(modelPivot)
+        modelPivot.runAction(.repeatForever(.rotateBy(x: 0, y: CGFloat.pi * 2, z: 0, duration: 12)))
         scene.rootNode.addChildNode(cameraNode)
 
         view.scene = scene
@@ -732,7 +748,7 @@ private func nexusCategoryColor(_ value: String) -> Color {
     switch value.lowercased() {
     case "black": return Color.primary
     case "gray", "grey": return Color.secondary
-    default: return AppTheme.accent
+    default: return NexusTheme.blue
     }
 }
 
