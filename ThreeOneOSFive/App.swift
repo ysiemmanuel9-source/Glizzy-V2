@@ -632,8 +632,10 @@ struct GreegLicenseView: View {
 }
 
 enum SupabaseLicenseConfig {
-    static let projectURL = URL(string: "https://oxtyyazqagmfhkgprpsp.supabase.co")!
-    static let publishableKey = "sb_publishable_IEtNXoVHdutPKd4g_ej0MA_IF-yXUR8"
+    // Glizzy Net's dedicated backend. Keep this publishable key only; never
+    // embed a Supabase service-role/secret key in the app.
+    static let projectURL = URL(string: "https://bhrjmpyavonfhwoxwgqp.supabase.co")!
+    static let publishableKey = "sb_publishable_0z0lV0Z7QznQQQZZHDyhsA_Lx8NQIz1"
 }
 
 enum LicenseEntitlements {
