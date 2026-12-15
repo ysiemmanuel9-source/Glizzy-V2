@@ -744,22 +744,22 @@ private struct GlizzyInformationHomeView: View {
                     }
                     .padding(.horizontal, 4)
 
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 14) {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 12) {
                         ForEach(products) { product in
                             NexusCard(style: .solid) {
-                                VStack(alignment: .leading, spacing: 10) {
+                                VStack(alignment: .leading, spacing: 8) {
                                     Image(product.image)
                                         .resizable()
                                         .scaledToFill()
-                                        .frame(height: 118)
+                                        .frame(height: 96)
                                         .frame(maxWidth: .infinity)
                                         .clipped()
                                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                                     Text(product.title)
-                                        .font(.subheadline.weight(.black))
+                                        .font(.caption.weight(.black))
                                         .lineLimit(2)
                                     Text(product.price)
-                                        .font(.caption.weight(.semibold))
+                                        .font(.caption2.weight(.semibold))
                                         .foregroundStyle(NexusTheme.secondaryText)
                                         .lineLimit(3)
                                         .minimumScaleFactor(0.75)
@@ -767,8 +767,8 @@ private struct GlizzyInformationHomeView: View {
                                         Text("Discord")
                                             .font(.caption.weight(.bold))
                                             .frame(maxWidth: .infinity)
-                                            .padding(.vertical, 8)
-                                            .background(NexusTheme.danger, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                            .padding(.vertical, 7)
+                                            .background(NexusTheme.danger, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                                             .foregroundStyle(.white)
                                     }
                                 }
@@ -778,7 +778,8 @@ private struct GlizzyInformationHomeView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 14)
-                .padding(.bottom, 30)
+                // Keep the final row above the floating three-tab dock.
+                .padding(.bottom, 128)
             }
             .background(NexusBackground { Color.clear }.ignoresSafeArea())
             .navigationTitle("Inicio")

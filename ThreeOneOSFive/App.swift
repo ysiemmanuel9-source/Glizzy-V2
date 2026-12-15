@@ -381,7 +381,13 @@ private struct NexusIntroVideoView: UIViewRepresentable {
         view.layer.addSublayer(layer)
         layer.frame = view.bounds
         objc_setAssociatedObject(view, "glizzyIntroPlayer", player, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-        player.play()
+        // SwiftUI can create this view while it still has a zero-sized frame.
+        // Starting on the next run-loop guarantees the player is attached to
+        // the visible launch overlay before playback begins.
+        DispatchQueue.main.async {
+            layer.frame = view.bounds
+            player.playImmediately(atRate: 1.0)
+        }
         return view
     }
 
@@ -395,7 +401,6 @@ private struct NexusLaunchExperience: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var didFinish = false
     @State private var didStart = false
-    @State private var introAudio: AVAudioPlayer?
 
     var body: some View {
         ZStack {
@@ -415,26 +420,22 @@ private struct NexusLaunchExperience: View {
         .onAppear {
             guard !didStart else { return }
             didStart = true
-            let duration = reduceMotion ? 0.6 : 10.834
+            let videoDuration: TimeInterval = {
+                guard let url = Bundle.main.url(forResource: "glizzy_banner", withExtension: "mp4") else { return 1.0 }
+                let seconds = CMTimeGetSeconds(AVAsset(url: url).duration)
+                return seconds.isFinite && seconds > 0 ? seconds : 1.0
+            }()
 
-            if let audioURL = Bundle.main.url(forResource: "glizzy_intro_voice", withExtension: "mp3") {
-                do {
-                    let player = try AVAudioPlayer(contentsOf: audioURL)
-                    player.prepareToPlay()
-                    player.play()
-                    introAudio = player
-                } catch {
-                    log("intro: unable to play glizzy_intro_voice.mp3: \(error.localizedDescription)")
-                }
-            } else {
-                log("intro: missing bundled glizzy_intro_voice.mp3")
-            }
+            let audioDuration = NexusAudioPlayer.shared.play(named: "glizzy_intro_voice") ?? 0
+            let duration = reduceMotion ? 0.6 : max(videoDuration, audioDuration)
 
-            // Leave the initial frame to SwiftUI before doing audio/WebKit work.
+            // Give the native video/audio players one run-loop to start before
+            // scheduling the handoff to the main app.
             DispatchQueue.main.async {
                 DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
                     guard !self.didFinish else { return }
                     self.didFinish = true
+                    NexusAudioPlayer.shared.stop()
                     self.onFinished()
                 }
             }
