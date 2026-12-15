@@ -250,6 +250,7 @@ const els = {
   categorySubtitleInput: $("#categorySubtitleInput"),
   categoryIconInput: $("#categoryIconInput"),
   categoryIconFileInput: $("#categoryIconFileInput"),
+  categoryHeroFileInput: $("#categoryHeroFileInput"),
   categoryColorInput: $("#categoryColorInput"),
   categoryContentTypeInput: $("#categoryContentTypeInput"),
   categoryParentInput: $("#categoryParentInput"),
@@ -1071,6 +1072,7 @@ function openTabEditor(id) {
   els.categoryParentInput.closest("label")?.classList.add("hidden");
   document.querySelector("#categoryKeyLabel")?.classList.add("hidden");
   els.categoryIconFileInput.value = "";
+  els.categoryHeroFileInput.value = "";
   els.categoryNameInput.focus();
 }
 
@@ -1103,6 +1105,7 @@ async function saveCategoryFromForm(event) {
   const id = els.editingCategoryId.value || safeSlug(els.categoryNameInput.value);
   if (!id) return;
   let iconURL = content.categories.find((category) => category.id === els.editingCategoryId.value)?.icon_url || null;
+  let heroURL = content.categories.find((category) => category.id === els.editingCategoryId.value)?.hero_url || null;
   const iconFile = els.categoryIconFileInput.files?.[0];
   if (iconFile) {
     let uploadIcon;
@@ -1119,6 +1122,16 @@ async function saveCategoryFromForm(event) {
     if (error) { els.settingsStatusText.textContent = adminErrorMessage(error); return; }
     iconURL = `${SUPABASE_URL}/storage/v1/object/public/${UI_BUCKET}/${iconPath}`;
   }
+  const heroFile = els.categoryHeroFileInput.files?.[0];
+  if (heroFile) {
+    let uploadHero;
+    try { uploadHero = await normalizeImageForUpload(heroFile); }
+    catch (error) { els.settingsStatusText.textContent = error.message; return; }
+    const heroPath = `ui-icons/hero-${crypto.randomUUID()}.${safeStorageFileName(uploadHero.name).split(".").pop() || "png"}`;
+    const { error } = await supabaseClient.storage.from(UI_BUCKET).upload(heroPath, uploadHero, { cacheControl: "31536000", contentType: uploadHero.type || "image/png", upsert: true });
+    if (error) { els.settingsStatusText.textContent = adminErrorMessage(error); return; }
+    heroURL = `${SUPABASE_URL}/storage/v1/object/public/${UI_BUCKET}/${heroPath}`;
+  }
   const hasChildren = content.categories.some((category) => category.parent_id === id);
   const selectedType = els.categoryContentTypeInput.value;
   const contentType = hasChildren ? "container" : selectedType === "text" ? "text" : selectedType === "container" ? "container" : "patch";
@@ -1127,7 +1140,7 @@ async function saveCategoryFromForm(event) {
   if (parent) parent.content_type = "container";
   const nextOrder = content.categories.reduce((max, category) => Math.max(max, Number(category.sort_order || 0)), -1) + 1;
   const existingCategory = content.categories.find((category) => category.id === els.editingCategoryId.value);
-  const item = { id, title: els.categoryNameInput.value.trim(), subtitle: els.categorySubtitleInput.value.trim(), icon: els.categoryIconInput.value.trim() || "square.grid.2x2.fill", icon_url: iconURL, color: els.categoryColorInput.value, content_type: contentType, parent_id: parentID, sort_order: existingCategory?.sort_order ?? nextOrder, requires_key: contentType === "patch" && document.querySelector("#categoryRequireKeyInput").checked };
+  const item = { id, title: els.categoryNameInput.value.trim(), subtitle: els.categorySubtitleInput.value.trim(), icon: els.categoryIconInput.value.trim() || "square.grid.2x2.fill", icon_url: iconURL, hero_url: heroURL, color: els.categoryColorInput.value, content_type: contentType, parent_id: parentID, sort_order: existingCategory?.sort_order ?? nextOrder, requires_key: contentType === "patch" && document.querySelector("#categoryRequireKeyInput").checked };
   const index = content.categories.findIndex((category) => category.id === els.editingCategoryId.value);
   if (index >= 0) content.categories[index] = item;
   else content.categories.push(item);

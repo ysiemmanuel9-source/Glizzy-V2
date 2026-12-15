@@ -535,6 +535,11 @@ private struct NexusCategoryTabView: View {
                     }
                     .nexusEntrance(index: 0)
 
+                    if category.title.localizedCaseInsensitiveContains("3d") || category.id.localizedCaseInsensitiveContains("3d") {
+                        NexusThreeDHero(category: category)
+                            .nexusEntrance(index: 1)
+                    }
+
                     if !childCategories.isEmpty {
                         VStack(alignment: .leading, spacing: 9) {
                             Text("APARTADOS")
@@ -566,7 +571,7 @@ private struct NexusCategoryTabView: View {
                                 .buttonStyle(NexusPressStyle())
                             }
                         }
-                        .nexusEntrance(index: 1)
+                        .nexusEntrance(index: 2)
                     }
 
                     if files.isEmpty {
@@ -584,7 +589,7 @@ private struct NexusCategoryTabView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 18)
                             }
-                            .nexusEntrance(index: 1)
+                            .nexusEntrance(index: 2)
                         }
                     } else {
                         ZStack {
@@ -604,7 +609,7 @@ private struct NexusCategoryTabView: View {
                                     VStack(spacing: 12) {
                                         Image(systemName: "lock.shield.fill")
                                             .font(.system(size: 31))
-                                            .foregroundStyle(NexusTheme.blueBright)
+                                            .foregroundStyle(AppTheme.accent)
                                         Text("Categoría protegida")
                                             .font(.headline.weight(.black))
                                         Text("Puedes ver sus patches, pero necesitas una key válida para utilizarlos.")
@@ -614,7 +619,7 @@ private struct NexusCategoryTabView: View {
                                             showCategoryUnlock = true
                                         }
                                         .buttonStyle(.borderedProminent)
-                                        .tint(NexusTheme.blue)
+                                        .tint(AppTheme.accent)
                                     }
                                     .frame(maxWidth: .infinity)
                                     .padding(14)
@@ -646,6 +651,53 @@ private struct NexusCategoryTabView: View {
                     message: Text(message.message(language: language)),
                     dismissButton: .default(Text("OK"))
                 )
+            }
+        }
+    }
+}
+
+private struct NexusThreeDHero: View {
+    let category: NexusAppCategory
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var rotation = 0.0
+
+    var body: some View {
+        GreegPanel {
+            VStack(spacing: 10) {
+                ZStack {
+                    Circle()
+                        .fill(AppTheme.accent.opacity(0.12))
+                        .frame(width: 230, height: 230)
+                    if let heroURL = category.heroURL, let url = URL(string: heroURL) {
+                        AsyncImage(url: url) { phase in
+                            if let image = phase.image {
+                                image.resizable().scaledToFit()
+                            } else {
+                                NexusRemoteArtwork(systemName: category.icon, iconURL: category.iconURL, tint: AppTheme.accent, size: 86)
+                            }
+                        }
+                        .frame(width: 210, height: 210)
+                        .rotation3DEffect(.degrees(rotation), axis: (x: 0, y: 1, z: 0), perspective: 0.72)
+                    } else {
+                        NexusRemoteArtwork(systemName: category.icon, iconURL: category.iconURL, tint: AppTheme.accent, size: 92)
+                            .rotation3DEffect(.degrees(rotation), axis: (x: 0, y: 1, z: 0), perspective: 0.72)
+                    }
+                }
+                Text("Vista 3D")
+                    .font(.headline.weight(.black))
+                    .foregroundStyle(AppTheme.accent)
+                Text("Desliza o toca los patches que aparecen debajo")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 16)
+        }
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.linear(duration: 7).repeatForever(autoreverses: false)) {
+                rotation = 360
             }
         }
     }

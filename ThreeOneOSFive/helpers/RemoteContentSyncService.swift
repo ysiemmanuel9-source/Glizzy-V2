@@ -248,6 +248,7 @@ struct NexusAppCategory: Codable, Identifiable, Equatable {
     let subtitle: String
     let icon: String
     let iconURL: String?
+    let heroURL: String?
     let color: String
     let contentType: String
     let parentID: String?
@@ -261,6 +262,7 @@ struct NexusAppCategory: Codable, Identifiable, Equatable {
         case parentID = "parent_id"
         case sortOrder = "sort_order"
         case iconURL = "icon_url"
+        case heroURL = "hero_url"
     }
 
     init(from decoder: Decoder) throws {
@@ -270,6 +272,7 @@ struct NexusAppCategory: Codable, Identifiable, Equatable {
         subtitle = (try? c.decode(String.self, forKey: .subtitle)) ?? ""
         icon = (try? c.decode(String.self, forKey: .icon)) ?? "square.grid.2x2.fill"
         iconURL = try? c.decodeIfPresent(String.self, forKey: .iconURL)
+        heroURL = try? c.decodeIfPresent(String.self, forKey: .heroURL)
         color = (try? c.decode(String.self, forKey: .color)) ?? "blue"
         let rawContentType = ((try? c.decode(String.self, forKey: .contentType)) ?? (try? c.decode(String.self, forKey: .legacyType)) ?? "patch").lowercased()
         contentType = rawContentType == "text" ? "text" : (rawContentType == "container" ? "container" : "patch")
@@ -285,6 +288,7 @@ struct NexusAppCategory: Codable, Identifiable, Equatable {
         try c.encode(subtitle, forKey: .subtitle)
         try c.encode(icon, forKey: .icon)
         try c.encodeIfPresent(iconURL, forKey: .iconURL)
+        try c.encodeIfPresent(heroURL, forKey: .heroURL)
         try c.encode(color, forKey: .color)
         try c.encode(contentType, forKey: .contentType)
         try c.encodeIfPresent(parentID, forKey: .parentID)
