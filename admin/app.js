@@ -1094,7 +1094,8 @@ async function saveSettings() {
     return;
   }
   els.settingsInput.value = JSON.stringify(content, null, 2);
-  els.settingsStatusText.textContent = "Diseno guardado. Pulsa Publicar cambios para enviarlo a los iPhone.";
+  els.settingsStatusText.textContent = "Diseño guardado. Publicando para sincronizar la IPA...";
+  await publishChanges();
 }
 
 async function createKeys(event) {

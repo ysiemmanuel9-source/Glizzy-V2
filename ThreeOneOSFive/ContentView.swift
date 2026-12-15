@@ -62,14 +62,24 @@ struct ContentView: View {
     }
 
     private var visibleTabs: [NexusAppTab] {
-        // La navegación pública de Glizzy Net tiene únicamente estas tres secciones.
-        // El contenido remoto sigue sincronizándose para las funciones internas, pero no
-        // puede crear pestañas adicionales ni mostrar la sección oculta de categorías.
-        return [
-            NexusAppTab(id: "home", title: "Inicio", icon: "house.fill", kind: "home", sortOrder: 0),
-            NexusAppTab(id: "membership", title: "Membresía", icon: "person.crop.circle.fill", kind: "membership", sortOrder: 1),
-            NexusAppTab(id: "support", title: "Soporte", icon: "headphones.circle.fill", kind: "support", sortOrder: 2)
-        ]
+        // Supabase es la única fuente de verdad. Esto mantiene la IPA y el panel
+        // sincronizados: una pestaña oculta o eliminada del panel tampoco aparece aquí.
+        let configured = remoteContentStore.appContent.tabs
+            .filter { $0.enabled }
+            .sorted {
+                $0.sortOrder == $1.sortOrder
+                    ? $0.id.localizedCaseInsensitiveCompare($1.id) == .orderedAscending
+                    : $0.sortOrder < $1.sortOrder
+            }
+
+        var seen = Set<String>()
+        let unique = configured.filter { seen.insert($0.id.lowercased()).inserted }
+        // Before the first successful sync, keep a usable local navigation.
+        // After a published remote manifest arrives, an empty list stays empty
+        // instead of silently resurrecting tabs removed from the panel.
+        return unique.isEmpty && remoteContentStore.remoteVersion == 0
+            ? NexusAppContent.defaultTabs
+            : unique
     }
 
     @ViewBuilder

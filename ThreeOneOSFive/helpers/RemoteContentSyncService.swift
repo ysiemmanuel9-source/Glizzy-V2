@@ -387,7 +387,9 @@ struct NexusAppContent: Codable, Equatable {
         announcement = try? c.decodeIfPresent(NexusAppAnnouncement.self, forKey: .announcement)
         categories = (try? c.decode([NexusAppCategory].self, forKey: .categories)) ?? []
         socials = (try? c.decode([NexusAppSocial].self, forKey: .socials)) ?? []
-        tabs = (try? c.decode([NexusAppTab].self, forKey: .tabs)) ?? NexusAppContent.defaultTabs
+        // A published manifest owns the navigation. If it omits tabs, do not
+        // silently restore old tabs that the admin removed.
+        tabs = (try? c.decode([NexusAppTab].self, forKey: .tabs)) ?? []
     }
 
     private enum CodingKeys: String, CodingKey { case title, subtitle, announcement, categories, socials, tabs }
