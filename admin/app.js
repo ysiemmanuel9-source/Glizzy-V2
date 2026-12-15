@@ -630,6 +630,21 @@ function ensureCategoryTabs(content) {
     copy.tabs.push({ id, title: category.title || id, icon: category.icon || "square.grid.2x2.fill", kind: "category", enabled: true, sort_order: nextOrder++ });
     existingIDs.add(id.toLowerCase());
   }
+
+  // Categories are the single source of truth for category names and icons.
+  // Older manifests could keep a stale tab title (for example “3D”) after
+  // the category was renamed in the panel. Always publish the category
+  // metadata back into its linked navigation tab.
+  copy.tabs = copy.tabs.filter((tab) => {
+    if (tab.kind !== "category") return true;
+    return copy.categories.some((category) => String(category.id || "").toLowerCase() === String(tab.id || "").toLowerCase());
+  });
+  for (const tab of copy.tabs) {
+    const category = copy.categories.find((item) => String(item.id || "").toLowerCase() === String(tab.id || "").toLowerCase());
+    if (!category || tab.kind === "home" || tab.kind === "membership" || tab.kind === "support" || tab.kind === "installation" || tab.kind === "socials") continue;
+    tab.title = category.title || category.id;
+    tab.icon = category.icon || tab.icon || "square.grid.2x2.fill";
+  }
   return copy;
 }
 
@@ -1094,6 +1109,15 @@ async function saveCategoryFromForm(event) {
     if (tab) {
       tab.title = els.categoryNameInput.value.trim() || tab.title;
       tab.icon = els.categoryIconInput.value.trim() || tab.icon;
+
+      // A category tab and its category screen represent the same section.
+      // Keep both records synchronized so renaming a tab (for example 3D)
+      // also changes the category selector and the category screen.
+      const linkedCategory = (content.categories || []).find((item) => item.id === tab.id);
+      if (linkedCategory) {
+        linkedCategory.title = tab.title;
+        linkedCategory.icon = tab.icon;
+      }
     }
     state.appContent = content;
     els.settingsInput.value = JSON.stringify(content, null, 2);
