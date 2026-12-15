@@ -20,6 +20,7 @@ struct ContentView: View {
                         .tag(offset)
                 }
             }
+            .tabViewStyle(.page(indexDisplayMode: .never))
             .toolbar(.hidden, for: .tabBar)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 Color.clear.frame(height: 92)

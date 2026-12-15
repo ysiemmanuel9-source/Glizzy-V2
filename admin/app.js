@@ -253,7 +253,6 @@ const els = {
   categoryColorInput: $("#categoryColorInput"),
   categoryContentTypeInput: $("#categoryContentTypeInput"),
   categoryParentInput: $("#categoryParentInput"),
-  categoryOrderInput: $("#categoryOrderInput"),
   categoryList: $("#categoryList"),
   tabList: $("#tabList"),
 };
@@ -822,13 +821,18 @@ function renderCategoryEditor() {
   renderFileCategoryOptions();
   populateCombinedCategoryOptions();
   populateCombinedPackageCategoryOptions();
-  const orderedCategories = [...categories].sort((a, b) => categoryPath(a.id, categories).localeCompare(categoryPath(b.id, categories), "es"));
+  const orderedCategories = [...categories].sort((a, b) => {
+    const order = Number(a.sort_order || 0) - Number(b.sort_order || 0);
+    return order || categoryPath(a.id, categories).localeCompare(categoryPath(b.id, categories), "es");
+  });
   els.categoryList.innerHTML = categories.length ? orderedCategories.map((category) => `
-    <article class="categoryEditorCard">
+    <article class="categoryEditorCard draggableCategory" draggable="true" data-category-id="${escapeHtml(category.id)}">
+      <button class="dragHandle" type="button" title="Arrastrar para reordenar" aria-label="Arrastrar para reordenar">⋮⋮</button>
       <div class="categoryEditorIcon"><span class="sfIcon">${escapeHtml(category.icon || "square.grid.2x2.fill")}</span></div>
-      <div class="categoryEditorMain"><strong>${escapeHtml(categoryPath(category.id, categories))}</strong><span>${escapeHtml(category.subtitle || "Sin descripción")}</span><small>${escapeHtml(category.color || "red")} · ${categoryContentType(category) === "container" ? "Contenedor" : categoryContentType(category) === "text" ? "Texto" : "Patch"} · orden ${Number(category.sort_order || 0)}</small></div>
+      <div class="categoryEditorMain"><strong>${escapeHtml(categoryPath(category.id, categories))}</strong><span>${escapeHtml(category.subtitle || "Sin descripción")}</span><small>${escapeHtml(category.color || "red")} · ${categoryContentType(category) === "container" ? "Contenedor" : categoryContentType(category) === "text" ? "Texto" : "Patch"}</small></div>
       <div class="categoryEditorActions"><button class="ghost categoryEditButton" data-category-id="${escapeHtml(category.id)}" type="button">Editar</button><button class="ghost categoryKeysButton" data-category-id="${escapeHtml(category.id)}" type="button">Gestionar keys</button><button class="ghost categoryDeleteButton" data-category-id="${escapeHtml(category.id)}" type="button">Eliminar</button></div>
     </article>`).join("") : '<p class="muted">Todavía no hay categorías. Pulsa Nueva categoría.</p>';
+  bindCategoryDragAndDrop();
   els.categoryList.querySelectorAll(".categoryEditButton").forEach((button) => button.addEventListener("click", () => openCategoryEditor(button.dataset.categoryId)));
   els.categoryList.querySelectorAll(".categoryKeysButton").forEach(button => button.addEventListener("click", () => {
     const category = categoryById(button.dataset.categoryId) || allCategoryChoices().find(c => c.id === button.dataset.categoryId);
@@ -844,6 +848,47 @@ function renderCategoryEditor() {
   els.categoryList.querySelectorAll(".categoryDeleteButton").forEach((button) => button.addEventListener("click", () => deleteCategory(button.dataset.categoryId)));
   renderCategoryAccessList();
   renderTabEditor();
+}
+
+let draggedCategoryID = null;
+
+function bindCategoryDragAndDrop() {
+  els.categoryList.querySelectorAll(".draggableCategory").forEach((card) => {
+    card.addEventListener("dragstart", () => {
+      draggedCategoryID = card.dataset.categoryId;
+      card.classList.add("isDragging");
+    });
+    card.addEventListener("dragend", () => {
+      draggedCategoryID = null;
+      card.classList.remove("isDragging");
+      els.categoryList.querySelectorAll(".draggableCategory").forEach((item) => item.classList.remove("dragOver"));
+    });
+    card.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      if (card.dataset.categoryId !== draggedCategoryID) card.classList.add("dragOver");
+    });
+    card.addEventListener("dragleave", () => card.classList.remove("dragOver"));
+    card.addEventListener("drop", async (event) => {
+      event.preventDefault();
+      card.classList.remove("dragOver");
+      if (!draggedCategoryID || draggedCategoryID === card.dataset.categoryId) return;
+      const content = state.appContent || structuredClone(DEFAULT_APP_CONTENT);
+      const ordered = [...(content.categories || [])].sort((a, b) => {
+        const order = Number(a.sort_order || 0) - Number(b.sort_order || 0);
+        return order || categoryPath(a.id, content.categories || []).localeCompare(categoryPath(b.id, content.categories || []), "es");
+      });
+      const from = ordered.findIndex((item) => item.id === draggedCategoryID);
+      const to = ordered.findIndex((item) => item.id === card.dataset.categoryId);
+      if (from < 0 || to < 0) return;
+      const [moved] = ordered.splice(from, 1);
+      ordered.splice(to, 0, moved);
+      content.categories = ordered.map((item, index) => ({ ...item, sort_order: index }));
+      state.appContent = content;
+      els.settingsInput.value = JSON.stringify(content, null, 2);
+      renderCategoryEditor();
+      await saveSettings();
+    });
+  });
 }
 
 function renderCategoryAccessList() {
@@ -912,7 +957,7 @@ function renderTabEditor() {
   els.tabList.innerHTML = tabs.length ? tabs.map((tab) => `
     <article class="categoryEditorCard ${tab.enabled === false ? "tabDisabled" : ""}">
       <div class="categoryEditorIcon"><span class="sfIcon">${escapeHtml(tab.icon || "square.grid.2x2.fill")}</span></div>
-      <div class="categoryEditorMain"><strong>${escapeHtml(tab.title || tab.id)}</strong><span>${escapeHtml(tab.kind || "category")} · orden ${Number(tab.sort_order || 0)}</span><small>${tab.enabled === false ? "Oculta" : "Visible"}</small></div>
+      <div class="categoryEditorMain"><strong>${escapeHtml(tab.title || tab.id)}</strong><span>${escapeHtml(tab.kind || "category")}</span><small>${tab.enabled === false ? "Oculta" : "Visible"}</small></div>
       <div class="categoryEditorActions"><button class="ghost tabEditButton" data-tab-id="${escapeHtml(tab.id)}" type="button">Editar</button><button class="ghost tabToggleButton" data-tab-id="${escapeHtml(tab.id)}" type="button">${tab.enabled === false ? "Mostrar" : "Ocultar"}</button></div>
     </article>`).join("") : '<p class="muted">No hay pestañas configuradas.</p>';
   els.tabList.querySelectorAll(".tabEditButton").forEach((button) => button.addEventListener("click", () => openTabEditor(button.dataset.tabId)));
@@ -954,7 +999,6 @@ function openCategoryEditor(id = "") {
   els.categoryContentTypeInput.value = hasChildren ? "container" : categoryContentType(category);
   els.categoryContentTypeInput.closest("label")?.classList.remove("hidden");
   els.categoryParentInput.closest("label")?.classList.remove("hidden");
-  els.categoryOrderInput.value = String(category?.sort_order ?? ((state.appContent?.categories || []).length * 10));
   document.querySelector("#categoryRequireKeyInput").checked = category ? categoryNeedsKey(category) : false;
   syncCategoryKeyEditor();
   renderCategoryEditor();
@@ -974,7 +1018,6 @@ function openTabEditor(id) {
   els.categoryColorInput.value = "red";
   els.categoryContentTypeInput.value = "patch";
   els.categoryContentTypeInput.closest("label")?.classList.add("hidden");
-  els.categoryOrderInput.value = String(tab.sort_order || 0);
   els.categoryParentInput.closest("label")?.classList.add("hidden");
   document.querySelector("#categoryKeyLabel")?.classList.add("hidden");
   els.categoryIconFileInput.value = "";
@@ -999,7 +1042,6 @@ async function saveCategoryFromForm(event) {
     if (tab) {
       tab.title = els.categoryNameInput.value.trim() || tab.title;
       tab.icon = els.categoryIconInput.value.trim() || tab.icon;
-      tab.sort_order = Number(els.categoryOrderInput.value || 0);
     }
     state.appContent = content;
     els.settingsInput.value = JSON.stringify(content, null, 2);
@@ -1033,10 +1075,24 @@ async function saveCategoryFromForm(event) {
   const parentID = els.categoryParentInput.value || null;
   const parent = content.categories.find((category) => category.id === parentID);
   if (parent) parent.content_type = "container";
-  const item = { id, title: els.categoryNameInput.value.trim(), subtitle: els.categorySubtitleInput.value.trim(), icon: els.categoryIconInput.value.trim() || "square.grid.2x2.fill", icon_url: iconURL, color: els.categoryColorInput.value, content_type: contentType, parent_id: parentID, sort_order: Number(els.categoryOrderInput.value || 0), requires_key: contentType === "patch" && document.querySelector("#categoryRequireKeyInput").checked };
+  const nextOrder = content.categories.reduce((max, category) => Math.max(max, Number(category.sort_order || 0)), -1) + 1;
+  const existingCategory = content.categories.find((category) => category.id === els.editingCategoryId.value);
+  const item = { id, title: els.categoryNameInput.value.trim(), subtitle: els.categorySubtitleInput.value.trim(), icon: els.categoryIconInput.value.trim() || "square.grid.2x2.fill", icon_url: iconURL, color: els.categoryColorInput.value, content_type: contentType, parent_id: parentID, sort_order: existingCategory?.sort_order ?? nextOrder, requires_key: contentType === "patch" && document.querySelector("#categoryRequireKeyInput").checked };
   const index = content.categories.findIndex((category) => category.id === els.editingCategoryId.value);
   if (index >= 0) content.categories[index] = item;
   else content.categories.push(item);
+  content.tabs = Array.isArray(content.tabs) ? [...content.tabs] : [];
+  const existingTabIndex = content.tabs.findIndex((tab) => tab.id === id);
+  if (existingTabIndex >= 0) {
+    content.tabs[existingTabIndex] = {
+      ...content.tabs[existingTabIndex],
+      title: item.title,
+      icon: item.icon,
+    };
+  } else {
+    const nextTabOrder = content.tabs.reduce((max, tab) => Math.max(max, Number(tab.sort_order || 0)), -1) + 1;
+    content.tabs.push({ id, title: item.title, icon: item.icon, kind: "category", enabled: true, sort_order: nextTabOrder });
+  }
   state.appContent = content;
   els.settingsInput.value = JSON.stringify(content, null, 2);
   renderCategoryEditor();
@@ -1048,6 +1104,7 @@ async function deleteCategory(id) {
   if (!confirm("¿Eliminar esta categoría? Los archivos no se borrarán, solo dejará de aparecer la pestaña.")) return;
   const content = state.appContent || structuredClone(DEFAULT_APP_CONTENT);
   content.categories = (content.categories || []).filter((category) => category.id !== id).map((category) => category.parent_id === id ? { ...category, parent_id: null } : category);
+  content.tabs = (content.tabs || []).filter((tab) => tab.id !== id);
   state.appContent = content;
   els.settingsInput.value = JSON.stringify(content, null, 2);
   renderCategoryEditor();

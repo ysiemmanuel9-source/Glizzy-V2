@@ -267,6 +267,12 @@ h3 {
   border-radius: 8px;
 }
 
+.draggableCategory { cursor: grab; }
+.draggableCategory:active { cursor: grabbing; }
+.draggableCategory.isDragging { opacity: .45; }
+.draggableCategory.dragOver { border-color: var(--accent-strong); box-shadow: 0 0 0 2px rgba(242,13,36,.2); }
+.dragHandle { border: 0; background: transparent; color: var(--muted); font-size: 20px; letter-spacing: -5px; padding: 8px 10px 8px 0; cursor: grab; }
+
 .tabDisabled {
   opacity: 0.58;
 }
