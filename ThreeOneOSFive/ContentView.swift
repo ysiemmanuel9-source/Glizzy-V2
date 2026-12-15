@@ -719,12 +719,12 @@ private struct NexusSceneKitPreview: UIViewRepresentable {
         let width = max(maximum.x - minimum.x, 1)
         let height = max(maximum.y - minimum.y, 1)
         let depth = max(maximum.z - minimum.z, 1)
-        let distance = max(width, max(height, depth)) * 1.55
+        let distance = max(width, max(height, depth)) * 2.15
 
         let cameraNode = SCNNode()
         cameraNode.name = "Glizzy preview camera"
         cameraNode.camera = SCNCamera()
-        cameraNode.camera?.fieldOfView = 32
+        cameraNode.camera?.fieldOfView = 38
         cameraNode.position = SCNVector3(center.x, center.y - distance, center.z + depth * 0.04)
         cameraNode.look(at: center)
         let modelPivot = SCNNode()
