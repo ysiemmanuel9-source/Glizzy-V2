@@ -684,18 +684,48 @@ private struct NexusThreeDHero: View {
 
 private struct NexusScene3DView: View {
     var body: some View {
-        if let scene = SCNScene(named: "glizzy_character.usdz") {
-            SceneView(
-                scene: scene,
-                pointOfView: scene.rootNode.childNode(withName: "Camera", recursively: true),
-                options: [.allowsCameraControl, .autoenablesDefaultLighting]
-            )
-        } else {
-            Image(systemName: "cube.transparent")
-                .font(.system(size: 72, weight: .light))
-                .foregroundStyle(AppTheme.accent)
-        }
+        NexusSceneKitPreview()
     }
+}
+
+private struct NexusSceneKitPreview: UIViewRepresentable {
+    func makeUIView(context: Context) -> SCNView {
+        let view = SCNView()
+        view.backgroundColor = UIColor.black
+        view.allowsCameraControl = true
+        view.autoenablesDefaultLighting = true
+        view.antialiasingMode = .multisampling4X
+
+        guard let url = Bundle.main.url(forResource: "glizzy_character", withExtension: "usdz"),
+              let scene = try? SCNScene(url: url, options: [.checkConsistency: true]) else {
+            return view
+        }
+
+        let (minimum, maximum) = scene.rootNode.boundingBox
+        let center = SCNVector3(
+            (minimum.x + maximum.x) / 2,
+            (minimum.y + maximum.y) / 2,
+            (minimum.z + maximum.z) / 2
+        )
+        let width = max(maximum.x - minimum.x, 1)
+        let height = max(maximum.y - minimum.y, 1)
+        let depth = max(maximum.z - minimum.z, 1)
+        let distance = max(width, max(height, depth)) * 2.5
+
+        let cameraNode = SCNNode()
+        cameraNode.name = "Glizzy preview camera"
+        cameraNode.camera = SCNCamera()
+        cameraNode.camera?.fieldOfView = 38
+        cameraNode.position = SCNVector3(center.x, center.y - distance, center.z + depth * 0.04)
+        cameraNode.look(at: center)
+        scene.rootNode.addChildNode(cameraNode)
+
+        view.scene = scene
+        view.pointOfView = cameraNode
+        return view
+    }
+
+    func updateUIView(_ view: SCNView, context: Context) {}
 }
 
 private func nexusCategoryColor(_ value: String) -> Color {
