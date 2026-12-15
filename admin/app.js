@@ -587,7 +587,7 @@ async function loadSettings() {
     els.settingsStatusText.textContent = adminErrorMessage(error);
     return;
   }
-  state.appContent = addNexusDiscordLinks(data || structuredClone(DEFAULT_APP_CONTENT));
+  state.appContent = ensureCategoryTabs(addNexusDiscordLinks(data || structuredClone(DEFAULT_APP_CONTENT)));
   if (!Array.isArray(state.appContent.tabs) || state.appContent.tabs.length === 0) {
     state.appContent.tabs = structuredClone(DEFAULT_APP_CONTENT.tabs);
   }
@@ -617,6 +617,19 @@ function addNexusDiscordLinks(content) {
       })
     ]
   };
+}
+
+function ensureCategoryTabs(content) {
+  const copy = { ...content, categories: Array.isArray(content.categories) ? [...content.categories] : [], tabs: Array.isArray(content.tabs) ? [...content.tabs] : [] };
+  const existingIDs = new Set(copy.tabs.map((tab) => String(tab.id || "").toLowerCase()));
+  let nextOrder = copy.tabs.reduce((max, tab) => Math.max(max, Number(tab.sort_order || 0)), -1) + 1;
+  for (const category of copy.categories) {
+    const id = String(category.id || "").trim();
+    if (!id || existingIDs.has(id.toLowerCase())) continue;
+    copy.tabs.push({ id, title: category.title || id, icon: category.icon || "square.grid.2x2.fill", kind: "category", enabled: true, sort_order: nextOrder++ });
+    existingIDs.add(id.toLowerCase());
+  }
+  return copy;
 }
 
 const BUILTIN_CATEGORY_CHOICES = [
@@ -1140,6 +1153,7 @@ async function saveSettings() {
     return;
   }
   if (!Array.isArray(content.tabs) || content.tabs.length === 0) content.tabs = structuredClone(DEFAULT_APP_CONTENT.tabs);
+  content = ensureCategoryTabs(content);
   content = addNexusDiscordLinks(content);
   state.appContent = content;
   renderCategoryEditor();
