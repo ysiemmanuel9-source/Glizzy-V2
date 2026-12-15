@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import Combine
+import SceneKit
 
 struct ContentView: View {
     @EnvironmentObject private var patchDraftCoordinator: PatchDraftCoordinator
@@ -659,31 +660,18 @@ private struct NexusCategoryTabView: View {
 private struct NexusThreeDHero: View {
     let category: NexusAppCategory
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var frameIndex = 0
-    @State private var isDragging = false
-    @State private var dragOriginFrame = 0
-
     var body: some View {
         GreegPanel {
             VStack(spacing: 10) {
-                NexusTurntableFrame(index: frameIndex)
+                NexusScene3DView()
                     .frame(maxWidth: .infinity)
                     .frame(height: 278)
                     .background(Color.black.opacity(0.24), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(AppTheme.accent.opacity(0.28), lineWidth: 1))
-                    .contentShape(Rectangle())
-                    .gesture(DragGesture(minimumDistance: 8).onChanged { value in
-                        if !isDragging { dragOriginFrame = frameIndex }
-                        isDragging = true
-                        let step = Int(value.translation.width / 34)
-                        frameIndex = ((dragOriginFrame - step) % 6 + 6) % 6
-                    }.onEnded { _ in
-                        isDragging = false
-                    })
                 Text("Vista 3D")
                     .font(.headline.weight(.black))
                     .foregroundStyle(AppTheme.accent)
-                Text("El personaje gira automáticamente. También puedes deslizarlo")
+                Text("Modelo 3D real: gira, acerca y aleja con los dedos")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -691,35 +679,22 @@ private struct NexusThreeDHero: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
         }
-        .onReceive(Timer.publish(every: 0.42, on: .main, in: .common).autoconnect()) { _ in
-            guard !reduceMotion, !isDragging else { return }
-            frameIndex = (frameIndex + 1) % 6
-        }
     }
 }
 
-private struct NexusTurntableFrame: View {
-    let index: Int
-
+private struct NexusScene3DView: View {
     var body: some View {
-        if let image = croppedFrame() {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFit()
-                .padding(.horizontal, 10)
+        if let scene = SCNScene(named: "glizzy_character.usdz") {
+            SceneView(
+                scene: scene,
+                pointOfView: scene.rootNode.childNode(withName: "Camera", recursively: true),
+                options: [.allowsCameraControl, .autoenablesDefaultLighting]
+            )
         } else {
             Image(systemName: "cube.transparent")
                 .font(.system(size: 72, weight: .light))
                 .foregroundStyle(AppTheme.accent)
         }
-    }
-
-    private func croppedFrame() -> UIImage? {
-        guard let source = UIImage(named: "glizzy_3d_turntable"), let cgImage = source.cgImage else { return nil }
-        let frameWidth = cgImage.width / 6
-        let safeIndex = min(max(index, 0), 5)
-        guard let crop = cgImage.cropping(to: CGRect(x: safeIndex * frameWidth, y: 0, width: frameWidth, height: cgImage.height)) else { return nil }
-        return UIImage(cgImage: crop, scale: source.scale, orientation: source.imageOrientation)
     }
 }
 
