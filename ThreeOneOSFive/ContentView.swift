@@ -733,7 +733,9 @@ private struct NexusSceneKitPreview: UIViewRepresentable {
             modelPivot.addChildNode(child)
         }
         scene.rootNode.addChildNode(modelPivot)
-        modelPivot.runAction(.repeatForever(.rotateBy(x: 0, y: CGFloat.pi * 2, z: 0, duration: 12)))
+        // The imported character is Z-up: rotate around Z so it turns front/side/back
+        // without tipping over.
+        modelPivot.runAction(.repeatForever(.rotateBy(x: 0, y: 0, z: CGFloat.pi * 2, duration: 12)))
         scene.rootNode.addChildNode(cameraNode)
 
         view.scene = scene
