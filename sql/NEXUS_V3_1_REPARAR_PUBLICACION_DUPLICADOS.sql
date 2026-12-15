@@ -1,5 +1,5 @@
 -- NEXUS V3.1: reparar Publicar cambios y Guardar patches duplicados.
--- PROYECTO EXCLUSIVO: oxtyyazqagmfhkgprpsp.
+-- PROYECTO EXCLUSIVO: bhrjmpyavonfhwoxwgqp (Glizzy Net).
 -- Requiere tablas y funciones remotas base previamente instaladas.
 -- Repara SOLO las RPC e índice de rutas (sin eliminar registros, licencias ni patches).
 -- No ejecuta el SQL base completo ni modifica políticas de Storage.

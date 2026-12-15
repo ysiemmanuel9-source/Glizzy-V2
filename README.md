@@ -53,6 +53,6 @@ For a fresh install, you can paste `supabase/nexus_hack_complete_setup.sql` once
 
 The combined SQL enables remote content releases, `target_path` routing, the `nexus-hack-content` Storage bucket, and a remote visual manifest for categories, nested categories, announcements, social links, icons, and patch thumbnails. Edit the visual JSON in the panel under `Diseno remoto`, then publish; the next sync updates the app without a new IPA. The iOS client and the PC panel both use the same Supabase project URL and publishable key; admin writes require Supabase Auth plus a row in `public.license_admins`.
 
-The app and admin panel use the Supabase project `oxtyyazqagmfhkgprpsp` and the public publishable key stored in their client configuration. The admin panel runs locally with `admin/start-panel.cmd`; it is intended to be opened at `http://localhost:8787`.
+The app and admin panel use Glizzy Net's dedicated Supabase project `bhrjmpyavonfhwoxwgqp` and their public publishable key. The admin panel runs locally with `admin/start-panel.cmd`; it is intended to be opened at `http://localhost:8787`.
 
 See `GREEG_BUILD_GUIDE.md` for Supabase setup and GitHub Actions build steps. The GitHub Actions workflow produces `NEXUS_HACK_unsigned.ipa`; sign that IPA with your own certificate/profile in ESign.
