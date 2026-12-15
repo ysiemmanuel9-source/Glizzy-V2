@@ -66,25 +66,8 @@ struct ContentView: View {
     private var visibleTabs: [NexusAppTab] {
         // Supabase es la única fuente de verdad. Esto mantiene la IPA y el panel
         // sincronizados: una pestaña oculta o eliminada del panel tampoco aparece aquí.
-        let categoriesByID = Dictionary(
-            uniqueKeysWithValues: remoteContentStore.appContent.categories.map { ($0.id.lowercased(), $0) }
-        )
         let configured = remoteContentStore.appContent.tabs
             .filter { $0.enabled }
-            .map { tab -> NexusAppTab in
-                guard tab.kind == "category", let category = categoriesByID[tab.id.lowercased()] else { return tab }
-                // Category metadata is authoritative. This prevents a stale
-                // tab title from keeping an old name visible in the IPA.
-                return NexusAppTab(
-                    id: tab.id,
-                    title: category.title,
-                    icon: category.icon,
-                    iconURL: tab.iconURL,
-                    kind: tab.kind,
-                    enabled: tab.enabled,
-                    sortOrder: tab.sortOrder
-                )
-            }
             .sorted {
                 $0.sortOrder == $1.sortOrder
                     ? $0.id.localizedCaseInsensitiveCompare($1.id) == .orderedAscending
