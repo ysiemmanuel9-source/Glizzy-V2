@@ -377,7 +377,9 @@ private struct NexusIntroVideoView: UIViewRepresentable {
         let player = AVPlayer(url: url)
         player.isMuted = true
         let layer = AVPlayerLayer(player: player)
-        layer.videoGravity = .resizeAspectFill
+        // The supplied Glizzy banner is landscape. Preserve the complete
+        // artwork on the portrait app screen instead of cropping its logo.
+        layer.videoGravity = .resizeAspect
         view.layer.addSublayer(layer)
         layer.frame = view.bounds
         objc_setAssociatedObject(view, "glizzyIntroPlayer", player, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
