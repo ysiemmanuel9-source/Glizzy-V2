@@ -227,21 +227,6 @@
             </form>
             <p class="fieldHint">Arrastra cualquier categoría para colocarla en el orden deseado. Se guarda y publica automáticamente.</p>
             <div id="categoryList" class="categoryList"></div>
-            <div class="categoryAccessManage">
-              <div class="visualEditorHeader"><div><h3>2. Elegir categorías con key</h3><p class="muted">Decide qué categorías son libres y cuáles necesitan key para desbloquear sus patches.</p></div></div>
-              <div id="categoryAccessList" class="categoryList"></div>
-              <p id="categoryAccessStatus" class="notice" role="status"></p>
-              <p class="fieldHint">Se requiere la IPA Glizzy Net y publicar los cambios para aplicar «Libre / Con key» en el iPhone.</p>
-            </div>
-<div class="categoryPasswordBox">
-                <h3>3. Administrar licencias por categoría</h3>
-                <p class="muted">Selecciona una categoría marcada «Con key». Las que estén libres no necesitan una licencia de categoría.</p>
-                <label>Categoría<select id="quickKeyCategorySelect"></select></label>
-                <button id="goCreateCategoryKeys" type="button" class="primary">Gestionar keys de esta categoría →</button>
-                <p id="quickKeyCategoryStatus" class="notice" role="status">Al generar keys, Supabase guarda el permiso de la categoría seleccionada.</p>
-                <p class="fieldHint">Las categorías protegidas usan una sola key validada en Supabase en la nueva IPA.</p>
-
-              </div>
             <div class="visualEditorHeader tabEditorHeader">
               <div><h3>Pestañas inferiores</h3><p class="muted">Estas son Inicio, Archivos, Instalación, Redes y las nuevas categorías.</p></div>
             </div>
@@ -260,6 +245,19 @@
             <div class="actions">
               <button id="refreshKeysButton" class="ghost" type="button">Actualizar keys</button>
             </div>
+          </div>
+
+          <div class="categoryAccessManage">
+            <div class="visualEditorHeader"><div><h3>Categorías protegidas</h3><p class="muted">Activa «Con key» y genera licencias desde esta sección.</p></div></div>
+            <div id="categoryAccessList" class="categoryList"></div>
+            <p id="categoryAccessStatus" class="notice" role="status"></p>
+          </div>
+          <div class="categoryPasswordBox">
+            <h3>Crear licencia para una categoría</h3>
+            <p class="muted">Selecciona una categoría marcada «Con key».</p>
+            <label>Categoría<select id="quickKeyCategorySelect"></select></label>
+            <button id="goCreateCategoryKeys" type="button" class="primary">Gestionar keys de esta categoría →</button>
+            <p id="quickKeyCategoryStatus" class="notice" role="status">La licencia se guardará en Supabase.</p>
           </div>
 
           <form id="keyForm" class="form keyCreateForm">

@@ -968,13 +968,50 @@ async function updateCategoryAccess(cat, needsKey) {
 function renderTabEditor() {
   const tabs = Array.isArray(state.appContent?.tabs) ? [...state.appContent.tabs].sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0)) : [];
   els.tabList.innerHTML = tabs.length ? tabs.map((tab) => `
-    <article class="categoryEditorCard ${tab.enabled === false ? "tabDisabled" : ""}">
+    <article class="categoryEditorCard draggableTab ${tab.enabled === false ? "tabDisabled" : ""}" draggable="true" data-tab-id="${escapeHtml(tab.id)}">
+      <button class="dragHandle" type="button" title="Arrastrar para reordenar" aria-label="Arrastrar para reordenar">⋮⋮</button>
       <div class="categoryEditorIcon"><span class="sfIcon">${escapeHtml(tab.icon || "square.grid.2x2.fill")}</span></div>
       <div class="categoryEditorMain"><strong>${escapeHtml(tab.title || tab.id)}</strong><span>${escapeHtml(tab.kind || "category")}</span><small>${tab.enabled === false ? "Oculta" : "Visible"}</small></div>
       <div class="categoryEditorActions"><button class="ghost tabEditButton" data-tab-id="${escapeHtml(tab.id)}" type="button">Editar</button><button class="ghost tabToggleButton" data-tab-id="${escapeHtml(tab.id)}" type="button">${tab.enabled === false ? "Mostrar" : "Ocultar"}</button></div>
     </article>`).join("") : '<p class="muted">No hay pestañas configuradas.</p>';
   els.tabList.querySelectorAll(".tabEditButton").forEach((button) => button.addEventListener("click", () => openTabEditor(button.dataset.tabId)));
   els.tabList.querySelectorAll(".tabToggleButton").forEach((button) => button.addEventListener("click", () => toggleTab(button.dataset.tabId)));
+  bindTabDragAndDrop();
+}
+
+let draggedTabID = null;
+
+function bindTabDragAndDrop() {
+  els.tabList.querySelectorAll(".draggableTab").forEach((card) => {
+    card.addEventListener("dragstart", () => { draggedTabID = card.dataset.tabId; card.classList.add("isDragging"); });
+    card.addEventListener("dragend", () => {
+      draggedTabID = null;
+      card.classList.remove("isDragging");
+      els.tabList.querySelectorAll(".draggableTab").forEach((item) => item.classList.remove("dragOver"));
+    });
+    card.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      if (card.dataset.tabId !== draggedTabID) card.classList.add("dragOver");
+    });
+    card.addEventListener("dragleave", () => card.classList.remove("dragOver"));
+    card.addEventListener("drop", async (event) => {
+      event.preventDefault();
+      card.classList.remove("dragOver");
+      if (!draggedTabID || draggedTabID === card.dataset.tabId) return;
+      const content = state.appContent || structuredClone(DEFAULT_APP_CONTENT);
+      const ordered = [...(content.tabs || [])].sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
+      const from = ordered.findIndex((item) => item.id === draggedTabID);
+      const to = ordered.findIndex((item) => item.id === card.dataset.tabId);
+      if (from < 0 || to < 0) return;
+      const [moved] = ordered.splice(from, 1);
+      ordered.splice(to, 0, moved);
+      content.tabs = ordered.map((item, index) => ({ ...item, sort_order: index }));
+      state.appContent = content;
+      els.settingsInput.value = JSON.stringify(content, null, 2);
+      renderCategoryEditor();
+      await saveSettings();
+    });
+  });
 }
 
 async function normalizeImageForUpload(file) {
