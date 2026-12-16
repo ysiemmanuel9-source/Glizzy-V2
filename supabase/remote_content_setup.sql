@@ -50,8 +50,8 @@ insert into storage.buckets (
     allowed_mime_types
 )
 values (
-    'glizzy-net-content',
-    'glizzy-net-content',
+    'nexus-hack-content',
+    'nexus-hack-content',
     false,
     104857600,
     null
@@ -70,8 +70,8 @@ insert into storage.buckets (
     allowed_mime_types
 )
 values (
-    'glizzy-net-ui',
-    'glizzy-net-ui',
+    'nexus-hack-ui',
+    'nexus-hack-ui',
     true,
     10485760,
     array['image/png', 'image/jpeg', 'image/webp', 'image/gif']::text[]
@@ -249,7 +249,7 @@ on storage.objects
 for select
 to anon, authenticated
 using (
-    bucket_id = 'glizzy-net-content'
+    bucket_id = 'nexus-hack-content'
     and name like 'content/%'
 );
 
@@ -258,12 +258,12 @@ on storage.objects
 for all
 to authenticated
 using (
-    bucket_id = 'glizzy-net-content'
+    bucket_id = 'nexus-hack-content'
     and name like 'content/%'
     and public.is_license_admin()
 )
 with check (
-    bucket_id = 'glizzy-net-content'
+    bucket_id = 'nexus-hack-content'
     and name like 'content/%'
     and public.is_license_admin()
 );
@@ -275,14 +275,14 @@ create policy "NEXUS HACK ui icons read"
 on storage.objects
 for select
 to anon, authenticated
-using (bucket_id = 'glizzy-net-ui' and name like 'ui-icons/%');
+using (bucket_id = 'nexus-hack-ui' and name like 'ui-icons/%');
 
 create policy "NEXUS HACK ui icons admin manage"
 on storage.objects
 for all
 to authenticated
-using (bucket_id = 'glizzy-net-ui' and name like 'ui-icons/%' and public.is_license_admin())
-with check (bucket_id = 'glizzy-net-ui' and name like 'ui-icons/%' and public.is_license_admin());
+using (bucket_id = 'nexus-hack-ui' and name like 'ui-icons/%' and public.is_license_admin())
+with check (bucket_id = 'nexus-hack-ui' and name like 'ui-icons/%' and public.is_license_admin());
 
 create or replace function public.remote_content_safe_slug(p_value text, p_fallback text default 'file')
 returns text

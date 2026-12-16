@@ -993,37 +993,50 @@ final class RemoteContentStore: ObservableObject {
         // general app license, the category license and the exact published file.
         // The server decrypts using a secret that is never built into this IPA.
         let encrypted = file.storagePath.hasSuffix(".nex")
-        let sourceURL: URL
+        let sourceURLs: [URL]
         if encrypted {
             guard let url = URL(string: SupabaseLicenseConfig.projectURL.absoluteString
                 .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
                 + "/functions/v1/nexus-secure-patch?mode=download") else {
                 throw RemoteContentSyncError.badURL
             }
-            sourceURL = url
+            sourceURLs = [url]
         } else {
-            sourceURL = try objectURL(for: file.storagePath)
+            // New uploads use the NEXUS bucket. Keep the old Glizzy bucket as
+            // a compatibility fallback for files published before the bucket
+            // alignment fix, so existing releases do not appear empty.
+            sourceURLs = try objectURLs(for: file.storagePath)
         }
-        var request = URLRequest(url: sourceURL)
-        request.timeoutInterval = 60
-        request.setValue(SupabaseLicenseConfig.publishableKey, forHTTPHeaderField: "apikey")
-        request.setValue("Bearer \(SupabaseLicenseConfig.publishableKey)", forHTTPHeaderField: "Authorization")
-        request.setValue("application/octet-stream", forHTTPHeaderField: "Accept")
-        if encrypted {
-            request.httpMethod = "POST"
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            let payload: [String: String] = [
-                "content_id": file.id,
-                "device_id": UserDefaults.standard.string(forKey: "greeg.license.device") ?? "",
-                "app_key": UserDefaults.standard.string(forKey: "greeg.license.key")?.normalizedLicenseKey ?? "",
-                "category_key": ContentLicenseStore.sessionKey(for: file.category) ?? ""
-            ]
-            request.httpBody = try JSONSerialization.data(withJSONObject: payload)
-        }
+        var temporaryURL: URL?
+        for sourceURL in sourceURLs {
+            var request = URLRequest(url: sourceURL)
+            request.timeoutInterval = 60
+            request.setValue(SupabaseLicenseConfig.publishableKey, forHTTPHeaderField: "apikey")
+            request.setValue("Bearer \(SupabaseLicenseConfig.publishableKey)", forHTTPHeaderField: "Authorization")
+            request.setValue("application/octet-stream", forHTTPHeaderField: "Accept")
+            if encrypted {
+                request.httpMethod = "POST"
+                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                let payload: [String: String] = [
+                    "content_id": file.id,
+                    "device_id": UserDefaults.standard.string(forKey: "greeg.license.device") ?? "",
+                    "app_key": UserDefaults.standard.string(forKey: "greeg.license.key")?.normalizedLicenseKey ?? "",
+                    "category_key": ContentLicenseStore.sessionKey(for: file.category) ?? ""
+                ]
+                request.httpBody = try JSONSerialization.data(withJSONObject: payload)
+            }
 
-        let (temporaryURL, response) = try await session.download(for: request)
-        guard let httpResponse = response as? HTTPURLResponse,
-              (200..<300).contains(httpResponse.statusCode) else {
+            let (candidateURL, response) = try await session.download(for: request)
+            guard let httpResponse = response as? HTTPURLResponse else {
+                throw RemoteContentSyncError.server("Could not download \(file.name).")
+            }
+            if (200..<300).contains(httpResponse.statusCode) {
+                temporaryURL = candidateURL
+                break
+            }
+            try? FileManager.default.removeItem(at: candidateURL)
+        }
+        guard let temporaryURL else {
             throw RemoteContentSyncError.server("Could not download \(file.name).")
         }
 
@@ -1188,17 +1201,19 @@ final class RemoteContentStore: ObservableObject {
         url(inside: currentRootURL, relativePath: file.cacheRelativePath)
     }
 
-    private func objectURL(for storagePath: String) throws -> URL {
+    private func objectURLs(for storagePath: String) throws -> [URL] {
         let allowed = CharacterSet.urlPathAllowed
         let encodedPath = storagePath
             .split(separator: "/", omittingEmptySubsequences: true)
             .map { String($0).addingPercentEncoding(withAllowedCharacters: allowed) ?? String($0) }
             .joined(separator: "/")
         let base = SupabaseLicenseConfig.projectURL.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        guard let url = URL(string: "\(base)/storage/v1/object/nexus-hack-content/\(encodedPath)") else {
+        let buckets = ["nexus-hack-content", "glizzy-net-content"]
+        let urls = buckets.compactMap { URL(string: "\(base)/storage/v1/object/\($0)/\(encodedPath)") }
+        guard !urls.isEmpty else {
             throw RemoteContentSyncError.badURL
         }
-        return url
+        return urls
     }
 
     private func url(inside root: URL, relativePath: String) -> URL {
