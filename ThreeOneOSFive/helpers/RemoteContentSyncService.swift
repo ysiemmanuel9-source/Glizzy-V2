@@ -74,7 +74,9 @@ struct RemoteContentFile: Codable, Identifiable, Equatable {
         byteSize = (try? container.decode(Int64.self, forKey: .byteSize)) ?? 0
         sha256 = ((try? container.decode(String.self, forKey: .sha256)) ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         storagePath = ((try? container.decode(String.self, forKey: .storagePath)) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        requiresKey = (try? container.decode(Bool.self, forKey: .requiresKey)) ?? (contentType != "text")
+        // A missing flag is legacy metadata, not proof that the file needs a
+        // key. The category is the authority and protection is opt-in.
+        requiresKey = (try? container.decode(Bool.self, forKey: .requiresKey)) ?? false
         priceUSD = (try? container.decode(Double.self, forKey: .priceUSD)) ?? 15.0
         combinedGroupID = try? container.decodeIfPresent(String.self, forKey: .combinedGroupID)
         combinedGroupName = try? container.decodeIfPresent(String.self, forKey: .combinedGroupName)
@@ -278,7 +280,9 @@ struct NexusAppCategory: Codable, Identifiable, Equatable {
         contentType = rawContentType == "text" ? "text" : (rawContentType == "container" ? "container" : "patch")
         parentID = try? c.decodeIfPresent(String.self, forKey: .parentID)
         sortOrder = (try? c.decode(Int.self, forKey: .sortOrder)) ?? 0
-        requiresKey = (try? c.decode(Bool.self, forKey: .requiresKey)) ?? (contentType == "patch")
+        // Category keys are opt-in. Legacy designs without this field must
+        // remain visible instead of silently filtering every patch out.
+        requiresKey = (try? c.decode(Bool.self, forKey: .requiresKey)) ?? false
     }
 
     func encode(to encoder: Encoder) throws {
