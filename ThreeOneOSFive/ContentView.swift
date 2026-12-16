@@ -608,9 +608,11 @@ private struct NexusCategoryTabView: View {
         let source = remoteContentStore.allInstalledFiles.isEmpty
             ? remoteContentStore.installedFiles
             : remoteContentStore.allInstalledFiles
+        let categoryID = category.id.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let categoryTitle = category.title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return source.filter {
-            $0.category.trimmingCharacters(in: .whitespacesAndNewlines)
-                .caseInsensitiveCompare(category.id.trimmingCharacters(in: .whitespacesAndNewlines)) == .orderedSame
+            let remoteCategory = $0.category.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            return remoteCategory == categoryID || remoteCategory == categoryTitle
         }
     }
 

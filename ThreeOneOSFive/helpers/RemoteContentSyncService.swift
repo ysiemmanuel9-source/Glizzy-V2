@@ -825,34 +825,11 @@ final class RemoteContentStore: ObservableObject {
     }
 
     private func displayFiles(from files: [RemoteContentFile], appContent: NexusAppContent) -> [RemoteContentFile] {
-        let categoriesByID = Dictionary(uniqueKeysWithValues: appContent.categories.map { ($0.id.lowercased(), $0) })
-        var activeIDs = Set<String>()
-        for tab in appContent.tabs where tab.enabled {
-            if tab.kind == "files" {
-                activeIDs.insert("files")
-            } else if tab.kind == "category" {
-                activeIDs.insert(tab.id.lowercased())
-            }
-        }
-
-        // A child category is active when one of its published parents is active.
-        var changed = true
-        while changed {
-            changed = false
-            for category in appContent.categories {
-                guard let parentID = category.parentID?.lowercased(),
-                      activeIDs.contains(parentID),
-                      activeIDs.insert(category.id.lowercased()).inserted else { continue }
-                changed = true
-            }
-        }
-
+        // Match the working NEXUS-HACK behavior: the manifest is authoritative
+        // for downloaded files. Navigation only controls where they appear;
+        // a renamed/legacy category ID must not discard a valid file.
         var seen = Set<String>()
-        return files.filter {
-            let categoryID = $0.category.lowercased()
-            guard activeIDs.contains(categoryID), categoriesByID[categoryID] != nil else { return false }
-            return seen.insert($0.patchGroupID).inserted
-        }
+        return files.filter { seen.insert($0.patchGroupID).inserted }
     }
 
     private struct SyncPlan {
