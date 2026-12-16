@@ -567,7 +567,13 @@ private struct NexusCategoryTabView: View {
                     )
                     .nexusEntrance(index: 0)
 
-                    if category.title.localizedCaseInsensitiveContains("3d") || category.id.localizedCaseInsensitiveContains("3d") {
+                    // The real 3D viewer belongs to the configurable Visual tab.
+                    // Keep the legacy title check as a migration fallback so an
+                    // older manifest does not hide the viewer while it is renamed.
+                    if category.id.caseInsensitiveCompare("visual") == .orderedSame
+                        || category.title.localizedCaseInsensitiveContains("visual")
+                        || category.title.localizedCaseInsensitiveContains("3d")
+                        || category.id.localizedCaseInsensitiveContains("3d") {
                         NexusThreeDHero(category: category)
                             .nexusEntrance(index: 1)
                     }
