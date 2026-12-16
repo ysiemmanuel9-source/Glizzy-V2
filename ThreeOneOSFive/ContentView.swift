@@ -601,8 +601,16 @@ private struct NexusCategoryTabView: View {
 
     private var files: [RemoteContentFile] {
         guard !category.isContainerCategory && childCategories.isEmpty else { return [] }
-        return remoteContentStore.installedFiles.filter {
-            $0.category.caseInsensitiveCompare(category.id) == .orderedSame
+        // The category screen is already an active, published destination.
+        // Read the complete installed manifest here instead of the global
+        // display list, which may have discarded a legacy category ID before
+        // this screen gets a chance to match it.
+        let source = remoteContentStore.allInstalledFiles.isEmpty
+            ? remoteContentStore.installedFiles
+            : remoteContentStore.allInstalledFiles
+        return source.filter {
+            $0.category.trimmingCharacters(in: .whitespacesAndNewlines)
+                .caseInsensitiveCompare(category.id.trimmingCharacters(in: .whitespacesAndNewlines)) == .orderedSame
         }
     }
 
