@@ -103,12 +103,62 @@ struct ContentView: View {
                 unique.append(tab)
             }
         }
-        // Before the first successful sync, keep a usable local navigation.
-        // After a published remote manifest arrives, an empty list stays empty
-        // instead of silently resurrecting tabs removed from the panel.
-        return unique.isEmpty && remoteContentStore.remoteVersion == 0
+        // The membership gate owns the navigation shown to customers. The
+        // remote manifest may contain legacy tabs from the cloned NEXUS app,
+        // but those must not appear in Glizzy's public navigation.
+        let source = unique.isEmpty && remoteContentStore.remoteVersion == 0
             ? NexusAppContent.defaultTabs
             : unique
+        return glizzyNavigationTabs(from: source, content: content, unlocked: isUnlocked)
+    }
+
+    private func glizzyNavigationTabs(
+        from source: [NexusAppTab],
+        content: NexusAppContent,
+        unlocked: Bool
+    ) -> [NexusAppTab] {
+        func first(_ predicate: (NexusAppTab) -> Bool) -> NexusAppTab? {
+            source.first(where: predicate)
+        }
+
+        let information = first { $0.kind == "home" }
+            ?? NexusAppTab(id: "home", title: "Información", icon: "house.fill", kind: "home", sortOrder: 0)
+        let membership = first { $0.kind == "membership" }
+            ?? NexusAppTab(id: "membership", title: "Membresía", icon: "person.crop.circle.fill", kind: "membership", sortOrder: 1)
+        let support = first { $0.kind == "support" }
+            ?? NexusAppTab(id: "support", title: "Soporte", icon: "headphones.circle.fill", kind: "support", sortOrder: 4)
+
+        var result = [
+            information.with(title: "Información", sortOrder: 0),
+            membership.with(title: "Membresía", sortOrder: 1),
+        ]
+
+        if unlocked {
+            let categoryTabs = source.filter { tab in
+                guard tab.kind == "category" else { return false }
+                let category = content.categories.first(where: { $0.id.caseInsensitiveCompare(tab.id) == .orderedSame })
+                let text = "\(tab.id) \(tab.title) \(category?.title ?? "")".folding(options: .diacriticInsensitive, locale: .current).lowercased()
+                return text.contains("aimbot") || text.contains("aim") || text.contains("visual")
+            }
+
+            let fallbackCategories = content.categories.filter { category in
+                let text = "\(category.id) \(category.title)".folding(options: .diacriticInsensitive, locale: .current).lowercased()
+                return text.contains("aimbot") || text.contains("aim") || text.contains("visual")
+            }
+
+            var added = Set<String>()
+            for tab in categoryTabs {
+                guard added.insert(tab.id.lowercased()).inserted else { continue }
+                result.append(tab.with(sortOrder: result.count))
+            }
+            for category in fallbackCategories where !added.contains(category.id.lowercased()) {
+                added.insert(category.id.lowercased())
+                result.append(NexusAppTab(id: category.id, title: category.title, icon: category.icon, iconURL: category.iconURL, kind: "category", sortOrder: result.count))
+            }
+        }
+
+        result.append(support.with(title: "Soporte", sortOrder: result.count))
+        return result
     }
 
     @ViewBuilder
@@ -139,6 +189,20 @@ struct ContentView: View {
                 EmptyView()
             }
         }
+    }
+}
+
+private extension NexusAppTab {
+    func with(title: String? = nil, sortOrder: Int? = nil) -> NexusAppTab {
+        NexusAppTab(
+            id: id,
+            title: title ?? self.title,
+            icon: icon,
+            iconURL: iconURL,
+            kind: kind,
+            enabled: enabled,
+            sortOrder: sortOrder ?? self.sortOrder
+        )
     }
 }
 
