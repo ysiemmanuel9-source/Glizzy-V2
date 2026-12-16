@@ -871,9 +871,11 @@ private extension SupabaseRPCError {
 }
 
 enum DeviceInstallationID {
-    private static let service = "com.apple.mobile.MobileHouseArrest.greeg-license"
+    // Keep the original Glizzy keychain namespace so an app upgrade sees the
+    // same device binding instead of creating a second activation.
+    private static let service = "com.apple.mobile.MobileHouseArrest.gllyzi-license"
     private static let account = "installation-id"
-    private static let fallbackKey = "greeg.license.installationID"
+    private static let fallbackKey = "gllyzi.license.installationID"
 
     static func current(defaults: UserDefaults = .standard) -> String {
         if let existing = readFromKeychain(), !existing.isEmpty {
