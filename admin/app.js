@@ -710,11 +710,10 @@ function categoryDescendants(id, categories = state.appContent?.categories || []
 
 function allCategoryChoices() {
   const configured = Array.isArray(state.appContent?.categories) ? state.appContent.categories : [];
-  const choices = [...configured];
-  for (const builtin of BUILTIN_CATEGORY_CHOICES) {
-    if (!choices.some((category) => category.id === builtin.id)) choices.push(builtin);
-  }
-  return choices;
+  // The published design is the only source of truth. Do not re-add the
+  // legacy built-in categories because the IPA will never show their patches
+  // after those categories are removed or hidden in the design editor.
+  return configured.filter((category) => String(category?.id || "").trim());
 }
 
 function renderFileCategoryOptions(selectedID = els.categoryInput.value || "files") {
