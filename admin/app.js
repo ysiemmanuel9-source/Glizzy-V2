@@ -4,7 +4,7 @@ const SUPABASE_URL = "https://bhrjmpyavonfhwoxwgqp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0z0lV0Z7QznQQQZZHDyhsA_Lx8NQIz1";
 const BUCKET = "glizzy-net-content";
 const UI_BUCKET = "glizzy-net-ui";
-const SCRIPT_VERSION = "20261024-3105-support";
+const SCRIPT_VERSION = "20261216-category-sync-fix";
 const DEFAULT_TARGET_BUNDLE = "com.dts.freefireth";
 const FREE_FIRE_MAX_BUNDLE = "com.dts.freefiremax";
 const ASSET_INDEXER_DIRECTORY = "Documents/contentcache/Compulsory/ios/gameassetbundles/avatar";
@@ -622,6 +622,14 @@ function addNexusDiscordLinks(content) {
 
 function ensureCategoryTabs(content) {
   const copy = { ...content, categories: Array.isArray(content.categories) ? [...content.categories] : [], tabs: Array.isArray(content.tabs) ? [...content.tabs] : [] };
+  // Legacy designs omitted requires_key. Treat those categories as free so a
+  // published patch is not silently filtered out by the IPA. Protection is
+  // opt-in from the category editor.
+  copy.categories = copy.categories.map((category) => (
+    category && typeof category === "object" && typeof category.requires_key !== "boolean"
+      ? { ...category, requires_key: false }
+      : category
+  ));
   const existingIDs = new Set(copy.tabs.map((tab) => String(tab.id || "").toLowerCase()));
   let nextOrder = copy.tabs.reduce((max, tab) => Math.max(max, Number(tab.sort_order || 0)), -1) + 1;
   for (const category of copy.categories) {
@@ -648,16 +656,6 @@ function ensureCategoryTabs(content) {
   return copy;
 }
 
-const BUILTIN_CATEGORY_CHOICES = [
-  { id: "files", title: "Archivos", content_type: "patch" },
-  { id: "aimbots", title: "Aimbots", content_type: "patch" },
-  { id: "patches", title: "Patches", content_type: "patch" },
-  { id: "images", title: "Imágenes", content_type: "patch" },
-  { id: "configs", title: "Configs", content_type: "patch" },
-  { id: "media", title: "Media", content_type: "patch" },
-  { id: "shaders", title: "Shaders", content_type: "patch" },
-];
-
 function categoryContentType(category) {
   const value = String(category?.content_type || category?.type || "patch").toLowerCase();
   const hasChildren = Boolean(category?.id && (state.appContent?.categories || []).some((item) => item.parent_id === category.id));
@@ -669,8 +667,9 @@ function categoryNeedsKey(category) {
   if (!category || categoryContentType(category) !== "patch") return false;
   const configured = (state.appContent?.categories || []).find(c => c.id === category.id);
   const source = configured || category;
-  // Conserva el estado protegido para categorias antiguas sin bandera explicita.
-  return typeof source.requires_key === "boolean" ? source.requires_key : true;
+  // Una categoria sin bandera explicita no debe bloquear sus archivos.
+  // Las licencias por categoria se activan solo cuando se marca expresamente.
+  return source.requires_key === true;
 }
 function syncCategoryKeyEditor() {
   const field = document.querySelector("#categoryRequireKeyInput");
@@ -710,10 +709,17 @@ function categoryDescendants(id, categories = state.appContent?.categories || []
 
 function allCategoryChoices() {
   const configured = Array.isArray(state.appContent?.categories) ? state.appContent.categories : [];
+  const tabs = Array.isArray(state.appContent?.tabs) ? state.appContent.tabs : [];
+  const activeIDs = new Set(
+    tabs
+      .filter((tab) => tab.enabled !== false && tab.kind === "category")
+      .map((tab) => String(tab.id || "").trim().toLowerCase())
+      .filter(Boolean)
+  );
   // The published design is the only source of truth. Do not re-add the
   // legacy built-in categories because the IPA will never show their patches
   // after those categories are removed or hidden in the design editor.
-  return configured.filter((category) => String(category?.id || "").trim());
+  return configured.filter((category) => activeIDs.has(String(category?.id || "").trim().toLowerCase()));
 }
 
 function renderFileCategoryOptions(selectedID = els.categoryInput.value || "files") {
@@ -1436,7 +1442,12 @@ async function saveFile(event, providedFile = null) {
 
   const name = els.nameInput.value.trim();
   const slug = safeSlug(els.slugInput.value || name);
-  const selectedCategory = categoryById(els.categoryInput.value) || allCategoryChoices().find((item) => item.id === els.categoryInput.value) || { id: els.categoryInput.value || "files", content_type: "patch" };
+  const selectedCategory = categoryById(els.categoryInput.value) || allCategoryChoices().find((item) => item.id === els.categoryInput.value);
+  if (!selectedCategory) {
+    setStatus("La categoría seleccionada ya no está activa en el diseño publicado. Elige una categoría visible.");
+    renderFileCategoryOptions();
+    return;
+  }
   const contentType = categoryContentType(selectedCategory);
   if (contentType === "container") {
     setStatus("Esta sección es un contenedor. Elige una subcategoría para publicar archivos.");
@@ -2128,6 +2139,7 @@ async function removeUnusedStorageObjects(paths) {
 }
 
 function editFile(file) {
+  renderFileCategoryOptions(file.category || "");
   els.formTitle.textContent = `Reemplazar v${file.version}`;
   els.editingId.value = file.id;
   els.nameInput.value = file.name;
@@ -2167,7 +2179,7 @@ function resetForm() {
   els.editingId.value = "";
   delete els.slugInput.dataset.touched;
   delete els.targetPathInput.dataset.touched;
-  els.categoryInput.value = "files";
+  renderFileCategoryOptions();
   els.importedPackageInput.checked = false;
   els.combinedPatchInput.checked = false;
   els.combinedPathOneInput.value = "";
