@@ -107,7 +107,19 @@ struct ThreeOneOSFiveApp: App {
         }
 
         let deviceID = DeviceInstallationID.current()
-        let storedKey = UserDefaults.standard.string(forKey: "greeg.license.key")?.normalizedLicenseKey ?? ""
+        let defaults = UserDefaults.standard
+        // Keep existing Glizzy customers signed in after upgrading from the
+        // original app. The key itself is unchanged; only the local storage
+        // namespace used by the cloned app was different.
+        let legacyKey = defaults.string(forKey: "gllyzi.license.key")?.normalizedLicenseKey ?? ""
+        let storedKey = (defaults.string(forKey: "greeg.license.key") ?? legacyKey).normalizedLicenseKey
+        if !legacyKey.isEmpty, defaults.string(forKey: "greeg.license.key") == nil {
+            defaults.set(legacyKey, forKey: "greeg.license.key")
+            if let legacyDevice = defaults.string(forKey: "gllyzi.license.device"),
+               defaults.string(forKey: "greeg.license.device") == nil {
+                defaults.set(legacyDevice, forKey: "greeg.license.device")
+            }
+        }
         guard !storedKey.isEmpty else {
             licenseValidationPending = false
             if licenseUnlocked {

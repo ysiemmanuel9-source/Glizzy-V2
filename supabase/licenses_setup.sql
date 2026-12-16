@@ -74,7 +74,7 @@ where license_key ~ '^NEXUS-[0-9]+$';
 
 insert into public.licenses (license_key, label, capabilities, status, is_active)
 values (
-    'NEXUS-HACK-927394HD',
+    'GLLYZI-ESPECIAL927394HD',
     'Special TIO key',
     '["special_assetindexer"]'::jsonb,
     'available',
@@ -109,16 +109,16 @@ as $$
     select upper(regexp_replace(trim(coalesce(p_license_key, '')), '\s+', '', 'g'));
 $$;
 
-create or replace function public.generate_secure_license_key(p_prefix text default 'GLIZZY')
+create or replace function public.generate_secure_license_key(p_prefix text default 'GLLYZI')
 returns text
 language plpgsql
 as $$
 declare
-    v_prefix text := upper(regexp_replace(trim(coalesce(p_prefix, 'GLIZZY')), '[^A-Z0-9]+', '', 'g'));
+    v_prefix text := upper(regexp_replace(trim(coalesce(p_prefix, 'GLLYZI')), '[^A-Z0-9]+', '', 'g'));
     v_raw text := encode(extensions.gen_random_bytes(12), 'hex');
 begin
     if v_prefix = '' then
-        v_prefix := 'GLIZZY';
+        v_prefix := 'GLLYZI';
     end if;
 
     return v_prefix || '-' ||
@@ -457,7 +457,7 @@ begin
             raise exception 'Custom keys can only be created one at a time';
         end if;
 
-        if v_custom ~ '^GLIZZY-[0-9]+$' then
+        if v_custom ~ '^GLLYZI-[0-9]+$' then
             raise exception 'Old numeric key format is disabled';
         end if;
 
@@ -483,7 +483,7 @@ begin
     else
         for i in 1..v_quantity loop
             loop
-                v_key := public.generate_secure_license_key('GLIZZY');
+                v_key := public.generate_secure_license_key('GLLYZI');
                 begin
                     insert into public.licenses (license_key, label, capabilities, expires_at, created_by, status, is_active)
                     values (v_key, nullif(trim(coalesce(p_label, '')), ''), v_capabilities, v_expires_at, auth.uid(), 'available', true);
