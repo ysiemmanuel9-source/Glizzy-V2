@@ -178,7 +178,9 @@ struct ThreeOneOSFiveApp: App {
         patchStore.reload()
         appState.detectSupport()
         remoteContentStore.loadLocalState()
-        remoteContentStore.syncIfPossible()
+        // A key activation is an explicit entry point. Do not let the
+        // automatic 10-minute throttle keep an old category/patch manifest.
+        remoteContentStore.syncIfPossible(force: true)
     }
 
     var body: some Scene {
@@ -243,6 +245,11 @@ struct ThreeOneOSFiveApp: App {
             }
             .onAppear {
                 refreshLicenseStatus()
+                // On a cold launch the scene may already be active, so the
+                // scenePhase callback is not guaranteed to fire. Request the
+                // current published design here as well; without a key this
+                // safely does nothing.
+                remoteContentStore.syncIfPossible(force: true)
             }
             .onChange(of: scenePhase) { phase in
                 guard phase == .active else { return }
