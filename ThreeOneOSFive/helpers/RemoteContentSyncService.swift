@@ -1208,7 +1208,7 @@ final class RemoteContentStore: ObservableObject {
             .map { String($0).addingPercentEncoding(withAllowedCharacters: allowed) ?? String($0) }
             .joined(separator: "/")
         let base = SupabaseLicenseConfig.projectURL.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        let buckets = ["nexus-hack-content", "glizzy-net-content"]
+        let buckets = ["glizzy-net-content", "nexus-hack-content"]
         let urls = buckets.compactMap { URL(string: "\(base)/storage/v1/object/\($0)/\(encodedPath)") }
         guard !urls.isEmpty else {
             throw RemoteContentSyncError.badURL

@@ -2,12 +2,10 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const SUPABASE_URL = "https://bhrjmpyavonfhwoxwgqp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0z0lV0Z7QznQQQZZHDyhsA_Lx8NQIz1";
-// Keep the admin panel aligned with the bucket used by the Glizzy V2 IPA.
-// Publishing metadata alone is not enough: the IPA downloads the payload
-// from nexus-hack-content, so uploads must land there as well.
-const BUCKET = "nexus-hack-content";
-const UI_BUCKET = "nexus-hack-ui";
-const SCRIPT_VERSION = "20261216-storage-bucket-fix";
+// These are the buckets provisioned by Glizzy V2's complete Supabase setup.
+const BUCKET = "glizzy-net-content";
+const UI_BUCKET = "glizzy-net-ui";
+const SCRIPT_VERSION = "20261216-glizzy-bucket-fix";
 const DEFAULT_TARGET_BUNDLE = "com.dts.freefireth";
 const FREE_FIRE_MAX_BUNDLE = "com.dts.freefiremax";
 const ASSET_INDEXER_DIRECTORY = "Documents/contentcache/Compulsory/ios/gameassetbundles/avatar";
