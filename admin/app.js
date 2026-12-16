@@ -1263,8 +1263,8 @@ async function createKeys(event) {
   const capabilities = els.specialAssetIndexerInput.checked ? ["special_assetindexer"] : [];
   capabilities.push(`category:${categoryID}`);
 
-  if (customKey && !customKey.startsWith("GLIZZY-")) {
-    els.keysStatusText.textContent = "La key personalizada debe empezar con GLIZZY-.";
+  if (customKey && !customKey.startsWith("GLLYZI-")) {
+    els.keysStatusText.textContent = "La key personalizada debe empezar con GLLYZI-.";
     return;
   }
 
@@ -1296,8 +1296,11 @@ async function createKeys(event) {
 }
 
 function appKeysOf(licenses = state.licenses) {
-  return licenses.filter(license => !(Array.isArray(license.capabilities) ? license.capabilities : [])
-    .some(cap => typeof cap === "string" && cap.startsWith("category:")));
+  return licenses.filter(license => {
+    const capabilities = Array.isArray(license.capabilities) ? license.capabilities : [];
+    const legacyGlizzyKey = /^GLLYZI-/i.test(String(license.license_key || ""));
+    return legacyGlizzyKey || !capabilities.some(cap => typeof cap === "string" && cap.startsWith("category:"));
+  });
 }
 
 function syncAppDuration() {
@@ -1320,8 +1323,8 @@ async function createAppKeys(event) {
   const status = get("appKeysStatusText");
   const create = get("appCreateKeysButton");
   const custom = get("appCustomKeyInput").value.trim().toUpperCase();
-  if (custom && !custom.startsWith("GLIZZY-")) {
-    status.textContent = "La key personalizada debe empezar con GLIZZY-."; return;
+  if (custom && !custom.startsWith("GLLYZI-")) {
+    status.textContent = "La key personalizada debe empezar con GLLYZI-."; return;
   }
   const quantity = custom ? 1 : clampNumber(get("appKeyQuantityInput").value, 1, 200);
   const duration = durationToHours(get("appKeyDurationInput").value, get("appKeyDurationUnitInput").value);
