@@ -67,20 +67,15 @@ struct ContentView: View {
         // Supabase es la única fuente de verdad. Esto mantiene la IPA y el panel
         // sincronizados: una pestaña oculta o eliminada del panel tampoco aparece aquí.
         let content = remoteContentStore.appContent
-        let categoriesByID = Dictionary(
-            content.categories.map { ($0.id.lowercased(), $0) },
-            uniquingKeysWith: { first, _ in first }
-        )
-        let configured = content.tabs
-            .filter { $0.enabled }
-            .map { tab -> NexusAppTab in
-                guard tab.kind == "category",
-                      let category = categoriesByID[tab.id.lowercased()] else {
-                    return tab
-                }
+        var configured: [NexusAppTab] = []
+        for tab in content.tabs where tab.enabled {
+            if tab.kind == "category",
+               let category = content.categories.first(where: {
+                   $0.id.caseInsensitiveCompare(tab.id) == .orderedSame
+               }) {
                 // The category record is authoritative for its visible name and icon.
                 // This repairs old manifests where the tab kept a stale title such as “3D”.
-                return NexusAppTab(
+                configured.append(NexusAppTab(
                     id: tab.id,
                     title: category.title,
                     icon: category.icon,
@@ -88,16 +83,26 @@ struct ContentView: View {
                     kind: tab.kind,
                     enabled: tab.enabled,
                     sortOrder: tab.sortOrder
-                )
+                ))
+            } else {
+                configured.append(tab)
             }
-            .sorted {
-                $0.sortOrder == $1.sortOrder
-                    ? $0.id.localizedCaseInsensitiveCompare($1.id) == .orderedAscending
-                    : $0.sortOrder < $1.sortOrder
+        }
+
+        configured.sort {
+            if $0.sortOrder == $1.sortOrder {
+                return $0.id.localizedCaseInsensitiveCompare($1.id) == .orderedAscending
             }
+            return $0.sortOrder < $1.sortOrder
+        }
 
         var seen = Set<String>()
-        let unique = configured.filter { seen.insert($0.id.lowercased()).inserted }
+        var unique: [NexusAppTab] = []
+        for tab in configured {
+            if seen.insert(tab.id.lowercased()).inserted {
+                unique.append(tab)
+            }
+        }
         // Before the first successful sync, keep a usable local navigation.
         // After a published remote manifest arrives, an empty list stays empty
         // instead of silently resurrecting tabs removed from the panel.
