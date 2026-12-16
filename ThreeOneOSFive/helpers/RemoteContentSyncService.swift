@@ -700,7 +700,7 @@ final class RemoteContentStore: ObservableObject {
             return
         }
         allInstalledFiles = manifest.files.filter(\.isAvailable)
-        installedFiles = displayFiles(from: allInstalledFiles)
+        installedFiles = displayFiles(from: allInstalledFiles, appContent: manifest.appContent)
         appContent = manifest.appContent
         remoteVersion = manifest.version
     }
@@ -749,7 +749,7 @@ final class RemoteContentStore: ObservableObject {
                 try saveLocalManifest(manifest)
                 BundledPatchSeeder.seedIfNeeded()
                 allInstalledFiles = manifest.files.filter(\.isAvailable)
-                installedFiles = displayFiles(from: allInstalledFiles)
+                installedFiles = displayFiles(from: allInstalledFiles, appContent: manifest.appContent)
                 appContent = manifest.appContent
                 remoteVersion = manifest.version
                 progress = 1
@@ -794,7 +794,7 @@ final class RemoteContentStore: ObservableObject {
             try saveLocalManifest(manifest)
             BundledPatchSeeder.seedIfNeeded()
             allInstalledFiles = manifest.files.filter(\.isAvailable)
-            installedFiles = displayFiles(from: allInstalledFiles)
+            installedFiles = displayFiles(from: allInstalledFiles, appContent: manifest.appContent)
             appContent = manifest.appContent
             remoteVersion = manifest.version
             progress = 1
@@ -820,9 +820,35 @@ final class RemoteContentStore: ObservableObject {
             }
     }
 
-    private func displayFiles(from files: [RemoteContentFile]) -> [RemoteContentFile] {
+    private func displayFiles(from files: [RemoteContentFile], appContent: NexusAppContent) -> [RemoteContentFile] {
+        let categoriesByID = Dictionary(uniqueKeysWithValues: appContent.categories.map { ($0.id.lowercased(), $0) })
+        var activeIDs = Set<String>()
+        for tab in appContent.tabs where tab.enabled {
+            if tab.kind == "files" {
+                activeIDs.insert("files")
+            } else if tab.kind == "category" {
+                activeIDs.insert(tab.id.lowercased())
+            }
+        }
+
+        // A child category is active when one of its published parents is active.
+        var changed = true
+        while changed {
+            changed = false
+            for category in appContent.categories {
+                guard let parentID = category.parentID?.lowercased(),
+                      activeIDs.contains(parentID),
+                      activeIDs.insert(category.id.lowercased()).inserted else { continue }
+                changed = true
+            }
+        }
+
         var seen = Set<String>()
-        return files.filter { seen.insert($0.patchGroupID).inserted }
+        return files.filter {
+            let categoryID = $0.category.lowercased()
+            guard activeIDs.contains(categoryID), categoriesByID[categoryID] != nil else { return false }
+            return seen.insert($0.patchGroupID).inserted
+        }
     }
 
     private struct SyncPlan {

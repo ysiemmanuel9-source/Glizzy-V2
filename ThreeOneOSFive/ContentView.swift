@@ -122,7 +122,7 @@ struct ContentView: View {
             }) {
                 NexusCategoryTabView(category: filesRoot)
             } else {
-                GreegPatchLibraryView()
+                NexusRemoteFilesIndexView()
             }
         case "installation":
             GreegInstallationView()
@@ -138,6 +138,66 @@ struct ContentView: View {
             } else {
                 EmptyView()
             }
+        }
+    }
+}
+
+private struct NexusRemoteFilesIndexView: View {
+    @EnvironmentObject private var remoteContentStore: RemoteContentStore
+
+    private var rootCategories: [NexusAppCategory] {
+        remoteContentStore.appContent.categories
+            .filter { $0.parentID == nil && $0.id.caseInsensitiveCompare("files") != .orderedSame }
+            .sorted { $0.sortOrder == $1.sortOrder
+                ? $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
+                : $0.sortOrder < $1.sortOrder }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(rootCategories) { category in
+                        NavigationLink {
+                            NexusCategoryTabView(category: category)
+                        } label: {
+                            GreegPanel {
+                                HStack(spacing: 12) {
+                                    NexusRemoteArtwork(systemName: category.icon, iconURL: category.iconURL, tint: nexusCategoryColor(category.color), size: 44)
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(category.title).font(.headline.weight(.bold))
+                                        Text(category.subtitle.isEmpty ? "Abrir categoría" : category.subtitle)
+                                            .font(.caption).foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .foregroundStyle(nexusCategoryColor(category.color))
+                                }
+                            }
+                            .overlay(
+                                RoundedRectangle(cornerRadius: NexusTheme.cardRadius, style: .continuous)
+                                    .stroke(nexusCategoryColor(category.color).opacity(0.72), lineWidth: 1.2)
+                            )
+                        }
+                        .buttonStyle(NexusPressStyle())
+                    }
+
+                    if rootCategories.isEmpty {
+                        GreegPanel {
+                            Text("No hay categorías activas publicadas.")
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 28)
+                        }
+                    }
+                }
+                .padding(.horizontal, 14)
+                .padding(.top, 10)
+                .padding(.bottom, 36)
+            }
+            .background(NexusBackground { Color.clear }.ignoresSafeArea())
+            .navigationTitle("Archivos")
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 }
@@ -697,6 +757,9 @@ private struct NexusCategoryTabView: View {
                     message: Text(message.message(language: language)),
                     dismissButton: .default(Text("OK"))
                 )
+            }
+            .onAppear {
+                remoteContentStore.syncIfPossible(force: true)
             }
         }
     }
